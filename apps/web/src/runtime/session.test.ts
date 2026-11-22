@@ -210,6 +210,8 @@ describe("FrameSession with the real SDK", () => {
   });
 
   it("limits how fast a frame can write", () => {
+    // A frozen clock: on a slow runner the budget would otherwise refill mid-loop.
+    vi.useFakeTimers();
     const t = setup();
     const sofa = t.loadSdk();
     for (let i = 0; i < 400; i++) sofa.state.set("n", i);
