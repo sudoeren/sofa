@@ -26,20 +26,20 @@
     ]
   },
   "devDependencies": {
-    "@hocuspocus/provider": "^4.8.0",
+    "@hocuspocus/provider": "^4.9.0",
     "@types/ws": "^8.18.2",
     "tsup": "^9.0.0"
   },
   "dependencies": {
-    "@ai-sdk/anthropic": "^4.0.106",
-    "@ai-sdk/openai": "^4.0.121",
-    "@ai-sdk/openai-compatible": "^3.0.93",
-    "@hocuspocus/server": "^4.8.0",
-    "@hono/node-server": "^2.1.9",
+    "@ai-sdk/anthropic": "^4.0.108",
+    "@ai-sdk/openai": "^4.0.123",
+    "@ai-sdk/openai-compatible": "^3.0.94",
+    "@hocuspocus/server": "^4.9.0",
+    "@hono/node-server": "^2.1.11",
     "@sofa/shared": "workspace:*",
     "@sofa/widgets": "workspace:*",
-    "ai": "^7.0.176",
-    "hono": "^4.13.19",
+    "ai": "^7.0.181",
+    "hono": "^4.13.22",
     "nanoid": "^6.0.2",
     "ws": "^8.23.0",
     "yjs": "^13.6.33",
