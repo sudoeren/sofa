@@ -31,17 +31,17 @@
     "tsup": "^9.0.0"
   },
   "dependencies": {
-    "@ai-sdk/anthropic": "^4.0.108",
-    "@ai-sdk/openai": "^4.0.123",
-    "@ai-sdk/openai-compatible": "^3.0.94",
+    "@ai-sdk/anthropic": "^4.0.113",
+    "@ai-sdk/openai": "^4.0.127",
+    "@ai-sdk/openai-compatible": "^3.0.98",
     "@hocuspocus/server": "^4.9.0",
     "@hono/node-server": "^2.1.11",
     "@sofa/shared": "workspace:*",
     "@sofa/widgets": "workspace:*",
-    "ai": "^7.0.181",
-    "hono": "^4.13.22",
+    "ai": "^7.0.187",
+    "hono": "^4.13.23",
     "nanoid": "^6.0.2",
-    "ws": "^8.23.0",
+    "ws": "^8.23.1",
     "yjs": "^13.6.33",
     "zod": "^4.6.7"
   }
