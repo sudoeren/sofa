@@ -39,7 +39,7 @@
     "@sofa/shared": "workspace:*",
     "@sofa/widgets": "workspace:*",
     "ai": "^7.0.187",
-    "hono": "^4.13.23",
+    "hono": "^5.0.0",
     "nanoid": "^6.0.2",
     "ws": "^8.23.1",
     "yjs": "^13.6.33",
