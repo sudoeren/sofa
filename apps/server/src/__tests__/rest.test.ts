@@ -26,7 +26,7 @@ function upload(
   spaceId: string,
   name: string,
   type: string,
-  data: Uint8Array | string,
+  data: Uint8Array<ArrayBuffer> | string,
   token?: string,
 ) {
   const form = new FormData();
