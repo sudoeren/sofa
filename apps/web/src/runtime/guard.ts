@@ -21,8 +21,7 @@ export const MAX_ERROR_LENGTH = 500;
 const encoder = new TextEncoder();
 
 export type JsonCheck =
-  | { ok: true; value: JsonValue; json: string; bytes: number }
-  | { ok: false; reason: string };
+  { ok: true; value: JsonValue; json: string; bytes: number } | { ok: false; reason: string };
 
 /**
  * Accept only plain JSON data (null, booleans, finite numbers, strings, arrays and plain

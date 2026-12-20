@@ -126,8 +126,7 @@ const usage = {
 
 export type ScriptItem = { text: string } | { call: string; input: unknown };
 export type ScriptStep =
-  | ScriptItem[]
-  | { finish: "length" | "content-filter"; items?: ScriptItem[] };
+  ScriptItem[] | { finish: "length" | "content-filter"; items?: ScriptItem[] };
 
 /** One model call as the stream chunks a provider would emit. */
 function streamFor(step: ScriptStep, index: number) {

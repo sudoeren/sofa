@@ -36,8 +36,7 @@ export type ToolChange = {
 };
 
 export type CallResult =
-  | { ok: true; toolId: string; message: string; warnings?: string[] }
-  | { ok: false; error: string };
+  { ok: true; toolId: string; message: string; warnings?: string[] } | { ok: false; error: string };
 
 type SessionInit = {
   spaceId: string;
