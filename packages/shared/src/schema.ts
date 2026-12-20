@@ -83,12 +83,7 @@ export type ToolRecord = {
 };
 
 export type JsonValue =
-  | null
-  | boolean
-  | number
-  | string
-  | JsonValue[]
-  | { [key: string]: JsonValue };
+  null | boolean | number | string | JsonValue[] | { [key: string]: JsonValue };
 
 export type ToolState = Record<string, JsonValue>;
 
