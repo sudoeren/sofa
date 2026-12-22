@@ -105,6 +105,10 @@ export type Files = FileStore & {
     spaceId: string,
     upload: { name: string; mime: string; data: Uint8Array },
   ): Promise<StoredFile>;
+  /** Delete a file of this space. Returns false when the space has no such file. */
+  remove(spaceId: string, fileId: string): Promise<boolean>;
+  /** Delete files stored before `before` (ms) that are not in `used`; returns how many. */
+  prune(spaceId: string, used: ReadonlySet<string>, before: number): Promise<number>;
 };
 
 function toStored(row: FileRow): StoredFile {
@@ -169,6 +173,21 @@ export function createFiles(db: Db, dataDir: string): Files {
         throw error;
       }
       return toStored(row);
+    },
+
+    async remove(spaceId, fileId) {
+      const file = get(fileId);
+      if (!file || file.spaceId !== spaceId) return false;
+      db.deleteFile(fileId);
+      await fsp.rm(file.path, { force: true });
+      return true;
+    },
+
+    async prune(spaceId, used, before) {
+      const unused = db.filesBefore(spaceId, before).filter((file) => !used.has(file.id));
+      for (const file of unused) db.deleteFile(file.id);
+      await Promise.all(unused.map((file) => fsp.rm(file.path, { force: true })));
+      return unused.length;
     },
   };
 }

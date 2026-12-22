@@ -33,17 +33,27 @@ export function testConfig(
   };
 }
 
-export type FakeAi = AiService & { calls: { spaceId: string; body: GenerateBody }[] };
+export type FakeAi = AiService & {
+  calls: { spaceId: string; body: GenerateBody }[];
+  cancelled: string[];
+};
 
 export function fakeAi(): FakeAi {
   const calls: FakeAi["calls"] = [];
+  const cancelled: string[] = [];
   return {
     calls,
+    cancelled,
     enabled: true,
     info: () => ({ provider: "fake", model: "fake-1" }),
     async generate(spaceId, body) {
       calls.push({ spaceId, body });
       return { messageId: `msg-${calls.length}` };
+    },
+    cancel(_spaceId, messageId) {
+      if (!messageId.startsWith("msg-")) return false;
+      cancelled.push(messageId);
+      return true;
     },
   };
 }

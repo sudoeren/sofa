@@ -38,6 +38,7 @@ import {
 import { EXAMPLES, type ExampleSpace, type WidgetDef } from "@sofa/widgets";
 import { type Context, Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
+import { compress } from "hono/compress";
 import { HTTPException } from "hono/http-exception";
 import * as Y from "yjs";
 import type { z } from "zod";
@@ -115,6 +116,9 @@ const IMPORT_BODY_BYTES = 20 * 1024 * 1024 + 64 * 1024;
 /** what an imported document may hold; far above anything a real space reaches */
 const IMPORT_CAPS = { tools: 200, chat: 5000, materials: 2000 } as const;
 const SPACE_ROOTS = new Set(["meta", "materials", "chat", "tools"]);
+
+/** uploads younger than this may not have reached the document yet */
+const UNUSED_FILE_AGE_MS = 10 * 60_000;
 
 /** multipart framing on top of the file itself */
 const UPLOAD_BODY_BYTES = LIMITS.fileBytes + 64 * 1024;
@@ -475,6 +479,13 @@ export function createApp(deps: AppDeps): Hono<Env> {
     return c.json(response, 202);
   });
 
+  app.post("/api/spaces/:id/generate/:messageId/cancel", (c) => {
+    const space = openSpace(c);
+    if (!ai.cancel(space.id, c.req.param("messageId")))
+      fail(404, "That request is not running anymore");
+    return c.json({ ok: true });
+  });
+
   app.post("/api/spaces/:id/templates/:templateId", jsonLimit, async (c) => {
     const space = openSpace(c);
     const def = widgets.find((widget) => widget.type === c.req.param("templateId"));
@@ -519,6 +530,16 @@ export function createApp(deps: AppDeps): Hono<Env> {
     const upload = form.get("file");
     if (!(upload instanceof File)) fail(400, 'Missing form field "file"');
     if (upload.size > LIMITS.fileBytes) fail(413, "The file is too large");
+    if (db.countFiles(space.id) >= LIMITS.filesPerSpace) {
+      // Files nobody lists anymore must not count against the limit.
+      const used = await docs.read(space.id, (doc) => {
+        const ids = materialsArray(doc)
+          .toArray()
+          .map((material) => material.fileId);
+        return new Set(ids.filter((id): id is string => typeof id === "string"));
+      });
+      await files.prune(space.id, used, Date.now() - UNUSED_FILE_AGE_MS);
+    }
     const stored = await files.save(space.id, {
       name: upload.name,
       mime: upload.type,
@@ -532,6 +553,12 @@ export function createApp(deps: AppDeps): Hono<Env> {
       url: `/api/files/${stored.fileId}`,
     };
     return c.json(info, 201);
+  });
+
+  app.delete("/api/spaces/:id/files/:fileId", async (c) => {
+    const space = openSpace(c);
+    if (!(await files.remove(space.id, c.req.param("fileId")))) fail(404, "File not found");
+    return c.json({ ok: true });
   });
 
   app.get("/api/files/:fileId", async (c) => {
@@ -583,7 +610,8 @@ export function createApp(deps: AppDeps): Hono<Env> {
     });
   }
 
-  app.get("*", async (c) => {
+  // Only the web app: API answers are small and may mix secrets with member input.
+  app.get("*", compress(), async (c) => {
     const pathname = c.req.path;
     if (pathname === COLLAB_PATH || pathname.startsWith(`${COLLAB_PATH}/`)) {
       return c.json({ error: "Not found" }, 404);

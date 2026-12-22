@@ -1,11 +1,12 @@
 import type { Server as HttpServer, IncomingMessage } from "node:http";
 import type { Duplex } from "node:stream";
 import { Hocuspocus } from "@hocuspocus/server";
-import { COLLAB_PATH, isSpaceId, metaMap } from "@sofa/shared";
+import { COLLAB_PATH, isSpaceId, LIMITS, metaMap } from "@sofa/shared";
 import { type RawData, type WebSocket, WebSocketServer } from "ws";
 import * as Y from "yjs";
 import { verifySpaceToken } from "./auth";
 import type { Db, SpaceRow } from "./db";
+import { recoverInterrupted } from "./recovery";
 import type { SpaceDocs } from "./types";
 
 export type Collab = {
@@ -59,10 +60,17 @@ function initMeta(doc: Y.Doc, space: SpaceRow): boolean {
 export function createCollab(options: CollabOptions): Collab {
   const { db, secret } = options;
   let closed = false;
+  /** spaces loaded at least once by this process; see recoverInterrupted */
+  const recovered = new Set<string>();
 
   function persist(spaceId: string, doc: Y.Doc) {
-    if (closed || !db.getSpace(spaceId)) return;
+    const space = closed ? null : db.getSpace(spaceId);
+    if (!space) return;
     db.saveDoc(spaceId, Y.encodeStateAsUpdate(doc));
+    // Members rename a space in its document; the row is what the unlock and name pages show.
+    const value = metaMap(doc).get("title");
+    const title = typeof value === "string" ? value.trim().slice(0, LIMITS.titleLength) : "";
+    if (title && title !== space.title) db.setSpaceTitle(spaceId, title);
   }
 
   const hocuspocus = new Hocuspocus({
@@ -84,7 +92,13 @@ export function createCollab(options: CollabOptions): Collab {
       const stored = db.loadDoc(space.id);
       if (stored) Y.applyUpdate(document, stored);
       // Updates applied while loading do not trigger the store hook, so write them here.
-      if (initMeta(document, space)) persist(space.id, document);
+      let changed = initMeta(document, space);
+      // Every generation writes to the document first, so none can be running at the first load.
+      if (!recovered.has(space.id)) {
+        recovered.add(space.id);
+        if (recoverInterrupted(document)) changed = true;
+      }
+      if (changed) persist(space.id, document);
     },
     async onStoreDocument({ documentName, document }) {
       persist(documentName, document);
