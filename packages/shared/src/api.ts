@@ -102,12 +102,19 @@ export const generateBody = z.object({
 export type GenerateBody = z.infer<typeof generateBody>;
 export type GenerateResponse = { messageId: string };
 
+/**
+ * POST /api/spaces/:id/generate/:messageId/cancel -> 200 { ok: true }
+ * Stops a waiting or running request; changes it already made are kept. 404 when it is not
+ * running anymore.
+ */
+
 /** POST /api/spaces/:id/templates/:templateId  body { user } -> 201 { toolId } */
 export const useTemplateBody = z.object({ user: userSchema });
 export type UseTemplateResponse = { toolId: string };
 
 /** POST /api/spaces/:id/files (multipart, field "file") -> 201 FileInfo */
 export type FileInfo = { fileId: string; name: string; mime: string; size: number; url: string };
+/** DELETE /api/spaces/:id/files/:fileId -> 200 { ok: true }, 404 when the space has no such file */
 /** GET /api/files/:fileId -> the file, served as an attachment unless it is an image */
 
 /** POST /api/spaces/:id/links  body { url } -> 200 LinkPreview */

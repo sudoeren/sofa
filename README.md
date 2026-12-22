@@ -32,6 +32,9 @@ Built-in tools, which also work without any AI key:
 Anything else, such as a small game or an unusual layout, is written by the AI as a
 free-form tool that runs in a sandboxed frame.
 
+Asking for a change is safe: a tool can be switched back to the version before it, and a
+deleted tool can be restored right away.
+
 ## Quick start
 
 With Docker:

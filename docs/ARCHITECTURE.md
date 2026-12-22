@@ -37,6 +37,9 @@ Tool state is a flat map of JSON values. Each top-level key is last-write-wins. 
 store one key per independently edited thing (`vote:<memberId>`, `item:<id>`, `title`),
 never one big array that two people would overwrite.
 
+A tool also keeps the version an AI change replaced under `previous`, so members can switch
+back; its state is not versioned.
+
 Presence uses Yjs awareness with local state `{ user: MemberInfo }`.
 
 ## Server
@@ -55,7 +58,9 @@ Storage is `node:sqlite` (`DatabaseSync`), no native dependency. Tables: `spaces
 `<dataDir>/files/`.
 
 The AI service writes straight into the space document through `SpaceDocs.transact`, so
-every member sees a tool appear and fill in live.
+every member sees a tool appear and fill in live. A running request can be stopped. Requests
+cut off by a restart are marked as failed the next time their space is loaded
+(`src/recovery.ts`).
 
 ## Two kinds of tools
 

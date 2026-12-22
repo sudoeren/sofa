@@ -36,7 +36,7 @@ settings dialog.
 
 These are set in code (`packages/shared/src/api.ts`, `apps/server/src/app.ts`):
 
-- files: 10 MB each, 50 per space
+- files: 10 MB each, 50 per space; deleting a file from the materials frees its place
 - AI requests: 10 per minute per space, one running at a time per space
 - password attempts: 10 per 10 minutes per space and address
 - new spaces: 30 per minute per address (spaces created from an example or an import count too)
