@@ -64,14 +64,24 @@ function escapeAttribute(value: string): string {
     .replaceAll(">", "&gt;");
 }
 
+function beforeHeadEnd(html: string, tag: string): string {
+  const at = html.indexOf("</head>");
+  return at === -1 ? `${tag}${html}` : `${html.slice(0, at)}${tag}\n${html.slice(at)}`;
+}
+
+/** Link previews need an absolute image address, which only the server knows. */
+export function injectPreviewImage(html: string, origin: string): string {
+  const url = escapeAttribute(`${origin}/og.png`);
+  return beforeHeadEnd(html, `<meta property="og:image" content="${url}" />`);
+}
+
 /** Adds the configured analytics script to the app shell, before `</head>`. */
 export function injectAnalytics(
   html: string,
   analytics: { src: string; websiteId: string },
 ): string {
   const tag = `<script defer src="${escapeAttribute(analytics.src)}" data-website-id="${escapeAttribute(analytics.websiteId)}"></script>`;
-  const at = html.indexOf("</head>");
-  return at === -1 ? `${tag}${html}` : `${html.slice(0, at)}${tag}\n${html.slice(at)}`;
+  return beforeHeadEnd(html, tag);
 }
 
 export type RateLimits = {
@@ -610,6 +620,15 @@ export function createApp(deps: AppDeps): Hono<Env> {
     });
   }
 
+  /** Where visitors reach this server: configured, or else as the request names it. */
+  function publicOrigin(c: Ctx): string | null {
+    if (config.publicUrl) return config.publicUrl;
+    const host = c.req.header("host") ?? "";
+    if (!/^[A-Za-z0-9.-]+(:\d{1,5})?$/.test(host)) return null;
+    const secure = c.req.header("x-forwarded-proto")?.split(",")[0]?.trim() === "https";
+    return `${secure ? "https" : "http"}://${host}`;
+  }
+
   // Only the web app: API answers are small and may mix secrets with member input.
   app.get("*", compress(), async (c) => {
     const pathname = c.req.path;
@@ -637,19 +656,19 @@ export function createApp(deps: AppDeps): Hono<Env> {
       // A missing asset must not be answered with the app shell.
       if (path.extname(relative) !== "") return c.json({ error: "Not found" }, 404);
     }
-    if (!config.analytics) {
-      const shell = await sendStatic(c, indexFile, "no-cache");
-      return shell ?? c.json({ error: "Not found" }, 404);
-    }
     const html = await fsp.readFile(indexFile, "utf8").catch(() => null);
     if (html === null) return c.json({ error: "Not found" }, 404);
-    const body = injectAnalytics(html, config.analytics);
-    const headers = {
+    const origin = publicOrigin(c);
+    let body = origin ? injectPreviewImage(html, origin) : html;
+    if (config.analytics) body = injectAnalytics(body, config.analytics);
+    const headers: Record<string, string> = {
       "Content-Type": "text/html; charset=utf-8",
       "Content-Length": String(Buffer.byteLength(body)),
       "Cache-Control": "no-cache",
       "X-Content-Type-Options": "nosniff",
       "Referrer-Policy": "no-referrer",
+      // A space's link is its key; it must not end up in a search engine.
+      ...(relative.startsWith("/s/") ? { "X-Robots-Tag": "noindex, nofollow" } : {}),
     };
     return new Response(c.req.method === "HEAD" ? null : body, { status: 200, headers });
   });
