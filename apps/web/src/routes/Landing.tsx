@@ -32,7 +32,7 @@ const STEPS = [
   },
   {
     title: "Ask for anything",
-    text: "It appears for everyone at once. Ask again to change it; nothing anyone entered is lost.",
+    text: "It appears for everyone at once. Ask again to change it: what people entered stays, and you can switch back.",
   },
 ];
 

@@ -16,6 +16,8 @@ and keeps what people already entered.
 
 ## What you can build
 
+![A space with a scoreboard, a sign-up sheet, a poll and shared notes](docs/media/space.png)
+
 Built-in tools, which also work without any AI key:
 
 - **Poll**: ask a question, everyone votes, results update live.

@@ -60,6 +60,18 @@ function buildDoc(id: string) {
     if (ada) setToolState(doc, "show", `vote:${ada.id}`, vote(ada, ["meze"]));
     if (deniz) setToolState(doc, "show", `vote:${deniz.id}`, vote(deniz, ["pizza"]));
   }
+  if (id === "signup") {
+    DEMO_MEMBERS.slice(1).forEach(({ id: member, name, color }, at) => {
+      setToolState(doc, "show", `join:grill:${member}`, { name, color, at });
+    });
+    const ada = DEMO_MEMBERS[1];
+    if (ada) setToolState(doc, "show", `join:setup:${ada.id}`, { ...ada, at: 1 });
+  }
+  if (id === "scoreboard") {
+    setToolState(doc, "show", "points:owls:demo-ada", 14);
+    setToolState(doc, "show", "points:corner:demo-deniz", 17);
+    setToolState(doc, "show", "points:guess:demo-mert", 9);
+  }
   return doc;
 }
 
