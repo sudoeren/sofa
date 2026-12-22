@@ -5,6 +5,7 @@ import {
   FileText,
   Link2,
   Paperclip,
+  Pencil,
   StickyNote,
   Trash2,
   Upload,
@@ -13,7 +14,7 @@ import {
 import { type DragEvent, type FormEvent, useId, useRef, useState } from "react";
 import { Avatar } from "../components/Avatar";
 import { Spinner } from "../components/Spinner";
-import { fileUrl, previewLink, uploadFile } from "../lib/api";
+import { deleteFile, fileUrl, previewLink, uploadFile } from "../lib/api";
 import { formatBytes, hostOf, normalizeUrl, relativeTime } from "../lib/format";
 import { useSpace } from "../lib/space";
 import { useMaterials } from "../lib/yhooks";
@@ -25,6 +26,8 @@ export function Materials() {
   const materials = useMaterials(doc);
   const [composer, setComposer] = useState<Composer>("none");
   const [note, setNote] = useState("");
+  /** the note being edited, if any; the composer is then open as "note" */
+  const [editId, setEditId] = useState<string | null>(null);
   const [link, setLink] = useState("");
   const [busy, setBusy] = useState<"" | "link" | "file">("");
   const [error, setError] = useState("");
@@ -52,13 +55,44 @@ export function Materials() {
       if (index >= 0) array.delete(index, 1);
     });
     setConfirmId(null);
+    const fileId = materials.find((material) => material.id === id)?.fileId;
+    // the server also drops unlisted files on its own, so a failure here is not worth a message
+    if (fileId) deleteFile(spaceId, fileId).catch(() => {});
+  };
+
+  /** Change the text of a note in place. Returns false when someone deleted it meanwhile. */
+  const updateNote = (id: string, text: string): boolean =>
+    doc.transact(() => {
+      const array = materialsArray(doc);
+      const index = array.toArray().findIndex((material) => material.id === id);
+      const current = array.get(index);
+      if (index < 0 || !current) return false;
+      if (current.text === text) return true;
+      array.delete(index, 1);
+      array.insert(index, [{ ...current, text }]);
+      return true;
+    });
+
+  const openComposer = (next: Composer) => {
+    // an edit that is left behind must not turn into the draft of a new note
+    if (editId) setNote("");
+    setEditId(null);
+    setComposer(next);
+  };
+
+  const editNote = (material: Material) => {
+    setEditId(material.id);
+    setNote(material.text ?? "");
+    setComposer("note");
+    setError("");
   };
 
   const addNote = (event: FormEvent) => {
     event.preventDefault();
-    const text = note.trim();
+    const text = note.trim().slice(0, LIMITS.noteLength);
     if (!text) return;
-    push({ kind: "note", text: text.slice(0, LIMITS.noteLength) });
+    if (!editId || !updateNote(editId, text)) push({ kind: "note", text });
+    setEditId(null);
     setNote("");
     setComposer("none");
     setError("");
@@ -155,7 +189,7 @@ export function Materials() {
           type="button"
           className={clsx("btn btn-sm", composer === "note" && "is-active")}
           aria-expanded={composer === "note"}
-          onClick={() => setComposer(composer === "note" ? "none" : "note")}
+          onClick={() => openComposer(composer === "note" ? "none" : "note")}
         >
           <StickyNote size={15} aria-hidden="true" />
           <span>Note</span>
@@ -164,7 +198,7 @@ export function Materials() {
           type="button"
           className={clsx("btn btn-sm", composer === "link" && "is-active")}
           aria-expanded={composer === "link"}
-          onClick={() => setComposer(composer === "link" ? "none" : "link")}
+          onClick={() => openComposer(composer === "link" ? "none" : "link")}
         >
           <Link2 size={15} aria-hidden="true" />
           <span>Link</span>
@@ -196,7 +230,7 @@ export function Materials() {
       {composer === "note" ? (
         <form className="composer" onSubmit={addNote}>
           <label className="sr-only" htmlFor={noteId}>
-            Note
+            {editId ? "Edit note" : "Note"}
           </label>
           <textarea
             id={noteId}
@@ -219,12 +253,12 @@ export function Materials() {
             <button
               type="button"
               className="btn btn-sm btn-ghost"
-              onClick={() => setComposer("none")}
+              onClick={() => openComposer("none")}
             >
               Cancel
             </button>
             <button type="submit" className="btn btn-sm btn-primary" disabled={!note.trim()}>
-              Add note
+              {editId ? "Save note" : "Add note"}
             </button>
           </div>
         </form>
@@ -252,7 +286,7 @@ export function Materials() {
             <button
               type="button"
               className="btn btn-sm btn-ghost"
-              onClick={() => setComposer("none")}
+              onClick={() => openComposer("none")}
             >
               Cancel
             </button>
@@ -331,14 +365,26 @@ export function Materials() {
                       </button>
                     </span>
                   ) : (
-                    <button
-                      type="button"
-                      className="icon-btn icon-btn-sm material-delete"
-                      aria-label="Delete material"
-                      onClick={() => setConfirmId(material.id)}
-                    >
-                      <Trash2 size={14} aria-hidden="true" />
-                    </button>
+                    <span className="material-tools">
+                      {material.kind === "note" ? (
+                        <button
+                          type="button"
+                          className="icon-btn icon-btn-sm material-edit"
+                          aria-label="Edit note"
+                          onClick={() => editNote(material)}
+                        >
+                          <Pencil size={14} aria-hidden="true" />
+                        </button>
+                      ) : null}
+                      <button
+                        type="button"
+                        className="icon-btn icon-btn-sm material-delete"
+                        aria-label="Delete material"
+                        onClick={() => setConfirmId(material.id)}
+                      >
+                        <Trash2 size={14} aria-hidden="true" />
+                      </button>
+                    </span>
                   )}
                 </footer>
               </li>

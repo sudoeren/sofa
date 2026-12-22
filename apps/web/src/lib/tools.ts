@@ -1,4 +1,19 @@
-import { LIMITS, metaMap, patchTool, toolsMap } from "@sofa/shared";
+import {
+  LIMITS,
+  metaMap,
+  newId,
+  PREVIOUS_FIELD,
+  patchTool,
+  previousVersion,
+  putTool,
+  readTool,
+  readToolState,
+  restorePreviousVersion,
+  type ToolRecord,
+  type ToolState,
+  type ToolVersion,
+  toolsMap,
+} from "@sofa/shared";
 import type * as Y from "yjs";
 
 /** Edits the shell makes to tool records and space meta. Each one is a single transaction. */
@@ -69,6 +84,70 @@ export function moveToolTo(doc: Y.Doc, id: string, targetId: string): void {
   });
 }
 
-export function deleteTool(doc: Y.Doc, id: string): void {
+/** Everything needed to put a deleted tool back. */
+export type DeletedTool = { record: ToolRecord; state: ToolState; previous: ToolVersion | null };
+
+/** Delete a tool; returns what was deleted, or null when it was already gone. */
+export function deleteTool(doc: Y.Doc, id: string): DeletedTool | null {
+  const tool = toolsMap(doc).get(id);
+  if (!tool) return null;
+  const record = readTool(tool);
+  // a request that was changing it will not come back to finish the job
+  if (record.status === "generating") record.status = "ready";
+  const deleted = structuredClone({
+    record,
+    state: readToolState(tool),
+    previous: previousVersion(tool),
+  });
   doc.transact(() => toolsMap(doc).delete(id));
+  return deleted;
+}
+
+export function undeleteTool(doc: Y.Doc, deleted: DeletedTool): void {
+  if (toolsMap(doc).has(deleted.record.id)) return;
+  doc.transact(() => {
+    const tool = putTool(doc, deleted.record, deleted.state);
+    if (deleted.previous) tool.set(PREVIOUS_FIELD, deleted.previous);
+  });
+}
+
+/** Copy a tool with its data and place the copy right after it. Returns the new id. */
+export function duplicateTool(doc: Y.Doc, id: string, createdBy: string): string | null {
+  const tool = toolsMap(doc).get(id);
+  if (!tool || tool.get("status") === "generating") return null;
+  const copyId = newId();
+  const now = Date.now();
+  const { record, state } = structuredClone({
+    record: readTool(tool),
+    state: readToolState(tool),
+  });
+  const suffix = " (copy)";
+  doc.transact(() => {
+    const ids = orderedIds(doc);
+    ids.splice(ids.indexOf(id) + 1, 0, copyId);
+    putTool(
+      doc,
+      {
+        ...record,
+        id: copyId,
+        title: `${record.title.slice(0, LIMITS.titleLength - suffix.length)}${suffix}`,
+        createdBy,
+        createdAt: now,
+        updatedAt: now,
+      },
+      state,
+    );
+    writeOrder(doc, ids);
+  });
+  return copyId;
+}
+
+export function hasPreviousVersion(doc: Y.Doc, id: string): boolean {
+  const tool = toolsMap(doc).get(id);
+  return tool ? previousVersion(tool) !== null : false;
+}
+
+/** Undo the last AI change of a tool; doing it again brings the change back. */
+export function undoToolChange(doc: Y.Doc, id: string): void {
+  doc.transact(() => restorePreviousVersion(doc, id));
 }

@@ -1,4 +1,4 @@
-import { colorFor, type MemberInfo, type UserAi, type UserRef } from "@sofa/shared";
+import { colorFor, isSpaceId, type MemberInfo, type UserAi, type UserRef } from "@sofa/shared";
 import { nanoid } from "nanoid";
 
 /** Everything the app keeps in this browser. All access is guarded: storage can be blocked. */
@@ -159,6 +159,39 @@ export function loadStoredTheme(): ThemePreference | null {
 
 export function saveTheme(theme: ThemePreference): void {
   write(THEME_KEY, theme);
+}
+
+/* spaces opened in this browser */
+
+const RECENT_KEY = "sofa:recent";
+const RECENT_MAX = 6;
+
+export type RecentSpace = { id: string; title: string; openedAt: number };
+
+/** Most recently opened first. */
+export function loadRecentSpaces(): RecentSpace[] {
+  const value = readJson(RECENT_KEY);
+  if (!Array.isArray(value)) return [];
+  return (value as (Partial<RecentSpace> | null)[])
+    .filter(
+      (item): item is RecentSpace =>
+        typeof item?.id === "string" &&
+        isSpaceId(item.id) &&
+        typeof item.title === "string" &&
+        typeof item.openedAt === "number",
+    )
+    .slice(0, RECENT_MAX);
+}
+
+export function rememberSpace(id: string, title: string, now = Date.now()): void {
+  const others = loadRecentSpaces().filter((space) => space.id !== id);
+  write(RECENT_KEY, JSON.stringify([{ id, title, openedAt: now }, ...others].slice(0, RECENT_MAX)));
+}
+
+export function forgetSpace(id: string): void {
+  const all = loadRecentSpaces();
+  const rest = all.filter((space) => space.id !== id);
+  if (rest.length !== all.length) write(RECENT_KEY, rest.length ? JSON.stringify(rest) : null);
 }
 
 /* first-run checklist, per space */

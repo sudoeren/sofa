@@ -1,10 +1,19 @@
 import { type ChatMessage, colorFor, type ToolRecord } from "@sofa/shared";
 import clsx from "clsx";
-import { ArrowUpRight, MessagesSquare, Sparkles, TriangleAlert } from "lucide-react";
-import { useEffect, useMemo, useRef } from "react";
+import {
+  ArrowUpRight,
+  MessagesSquare,
+  RotateCcw,
+  Sparkles,
+  Square,
+  TriangleAlert,
+} from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Avatar } from "../components/Avatar";
+import { ApiError, cancelGeneration, generate } from "../lib/api";
 import { relativeTime } from "../lib/format";
 import { useSpace } from "../lib/space";
+import { loadAiSettings } from "../lib/storage";
 import { useChat } from "../lib/yhooks";
 
 type Props = {
@@ -13,7 +22,9 @@ type Props = {
 };
 
 export function Conversation({ tools, onShowTool }: Props) {
-  const { doc, me } = useSpace();
+  const { doc, me, spaceId } = useSpace();
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [problem, setProblem] = useState<{ id: string; text: string } | null>(null);
   const messages = useChat(doc);
   const endRef = useRef<HTMLLIElement>(null);
   const titles = useMemo(() => new Map(tools.map((tool) => [tool.id, tool.title])), [tools]);
@@ -24,6 +35,34 @@ export function Conversation({ tools, onShowTool }: Props) {
   useEffect(() => {
     endRef.current?.scrollIntoView?.({ block: "end" });
   }, [lastKey]);
+
+  const run = async (id: string, action: () => Promise<unknown>) => {
+    if (busyId) return;
+    setBusyId(id);
+    setProblem(null);
+    try {
+      await action();
+    } catch (cause) {
+      // 404 on stop: it finished in the meantime, and the message says so already
+      const finished = cause instanceof ApiError && cause.status === 404;
+      if (!finished)
+        setProblem({ id, text: cause instanceof Error ? cause.message : "That did not work." });
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  /** Send the request a failed answer belongs to once more, as this member. */
+  const retry = (request: ChatMessage) => {
+    const ai = loadAiSettings();
+    const toolId = request.toolId && titles.has(request.toolId) ? request.toolId : undefined;
+    return generate(spaceId, {
+      prompt: request.text,
+      ...(toolId ? { toolId } : {}),
+      user: { id: me.id, name: me.name },
+      ...(ai ? { ai } : {}),
+    });
+  };
 
   if (messages.length === 0) {
     return (
@@ -37,15 +76,25 @@ export function Conversation({ tools, onShowTool }: Props) {
 
   return (
     <ol className="chat" aria-live="polite">
-      {messages.map((message) => (
-        <Message
-          key={message.id}
-          message={message}
-          mine={message.authorId === me.id}
-          toolTitle={message.toolId ? titles.get(message.toolId) : undefined}
-          onShowTool={onShowTool}
-        />
-      ))}
+      {messages.map((message, index) => {
+        const before = messages[index - 1];
+        // a request and its answer are always added together
+        const request =
+          message.status === "error" && before?.role === "user" && before.text ? before : null;
+        return (
+          <Message
+            key={message.id}
+            message={message}
+            mine={message.authorId === me.id}
+            toolTitle={message.toolId ? titles.get(message.toolId) : undefined}
+            onShowTool={onShowTool}
+            busy={busyId === message.id}
+            problem={problem?.id === message.id ? problem.text : ""}
+            onStop={() => run(message.id, () => cancelGeneration(spaceId, message.id))}
+            onRetry={request ? () => run(message.id, () => retry(request)) : undefined}
+          />
+        );
+      })}
       <li ref={endRef} className="chat-end" aria-hidden="true" />
     </ol>
   );
@@ -56,11 +105,21 @@ function Message({
   mine,
   toolTitle,
   onShowTool,
+  busy,
+  problem,
+  onStop,
+  onRetry,
 }: {
   message: ChatMessage;
   mine: boolean;
   toolTitle: string | undefined;
   onShowTool: (toolId: string) => void;
+  /** stopping or retrying right now */
+  busy: boolean;
+  problem: string;
+  onStop: () => void;
+  /** only for failed answers whose request is known */
+  onRetry?: () => void;
 }) {
   const assistant = message.role === "assistant";
   const pending = message.status === "pending";
@@ -107,6 +166,23 @@ function Message({
             <span>{toolTitle || "Untitled tool"}</span>
             <ArrowUpRight size={14} aria-hidden="true" />
           </button>
+        ) : null}
+        {assistant && pending ? (
+          <button type="button" className="btn btn-xs msg-action" onClick={onStop} disabled={busy}>
+            <Square size={11} aria-hidden="true" />
+            <span>Stop</span>
+          </button>
+        ) : null}
+        {assistant && onRetry ? (
+          <button type="button" className="btn btn-xs msg-action" onClick={onRetry} disabled={busy}>
+            <RotateCcw size={12} aria-hidden="true" />
+            <span>Try again</span>
+          </button>
+        ) : null}
+        {problem ? (
+          <p className="msg-problem" role="alert">
+            {problem}
+          </p>
         ) : null}
       </div>
     </li>

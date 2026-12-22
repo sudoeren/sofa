@@ -33,7 +33,7 @@ const FALLBACK: Record<number, string> = {
 };
 
 type Options = {
-  method?: "GET" | "POST";
+  method?: "GET" | "POST" | "DELETE";
   /** JSON body */
   json?: unknown;
   /** multipart body */
@@ -115,6 +115,14 @@ export function generate(spaceId: string, body: GenerateBody): Promise<GenerateR
   return request<GenerateResponse>(`/spaces/${enc(spaceId)}/generate`, { json: body, spaceId });
 }
 
+/** Stop a waiting or running request, by the id of its assistant message. */
+export function cancelGeneration(spaceId: string, messageId: string): Promise<unknown> {
+  return request(`/spaces/${enc(spaceId)}/generate/${enc(messageId)}/cancel`, {
+    method: "POST",
+    spaceId,
+  });
+}
+
 export function applyTemplate(
   spaceId: string,
   templateId: string,
@@ -130,6 +138,10 @@ export function uploadFile(spaceId: string, file: File): Promise<FileInfo> {
   const form = new FormData();
   form.append("file", file, file.name);
   return request<FileInfo>(`/spaces/${enc(spaceId)}/files`, { form, spaceId });
+}
+
+export function deleteFile(spaceId: string, fileId: string): Promise<unknown> {
+  return request(`/spaces/${enc(spaceId)}/files/${enc(fileId)}`, { method: "DELETE", spaceId });
 }
 
 export function previewLink(spaceId: string, url: string): Promise<LinkPreview> {

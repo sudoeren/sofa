@@ -1,14 +1,21 @@
-import type { ServerConfig, SpaceInfo, TemplateInfo } from "@sofa/shared";
+import { listTools, type ServerConfig, type SpaceInfo, type TemplateInfo } from "@sofa/shared";
 import { CloudOff, Plus, Sparkles } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { DemoNotice } from "../components/DemoNotice";
 import { Dialog } from "../components/Dialog";
 import { Spinner } from "../components/Spinner";
+import { Toast } from "../components/Toast";
 import { applyTemplate, getConfig } from "../lib/api";
 import { useSpace } from "../lib/space";
-import { loadAiSettings, subscribeAiSettings } from "../lib/storage";
+import { loadAiSettings, rememberSpace, subscribeAiSettings } from "../lib/storage";
 import { useTheme } from "../lib/theme";
-import { setSpaceTitle } from "../lib/tools";
+import {
+  type DeletedTool,
+  deleteTool,
+  duplicateTool,
+  setSpaceTitle,
+  undeleteTool,
+} from "../lib/tools";
 import { downloadSpace } from "../lib/transfer";
 import { useChat, useMaterials, useSpaceTitle, useTools } from "../lib/yhooks";
 import { GettingStarted, useOnboarding } from "./GettingStarted";
@@ -51,6 +58,7 @@ export function SpaceScreen({ info, onRename }: Props) {
     busy: false,
     error: "",
   });
+  const [deleted, setDeleted] = useState<DeletedTool | null>(null);
   const onboarding = useOnboarding(spaceId);
   const { mark } = onboarding;
   const promptRef = useRef<HTMLTextAreaElement>(null);
@@ -64,6 +72,8 @@ export function SpaceScreen({ info, onRename }: Props) {
       document.title = "Sofa";
     };
   }, [title]);
+
+  useEffect(() => rememberSpace(spaceId, title), [spaceId, title]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -148,6 +158,16 @@ export function SpaceScreen({ info, onRename }: Props) {
     setTargetId(toolId);
     requestAnimationFrame(() => promptRef.current?.focus());
   }, []);
+
+  const removeTool = useCallback((toolId: string) => setDeleted(deleteTool(doc, toolId)), [doc]);
+
+  const copyTool = useCallback(
+    (toolId: string) => {
+      const copyId = duplicateTool(doc, toolId, me.id);
+      if (copyId) setHighlightId(copyId);
+    },
+    [doc, me.id],
+  );
 
   const fillPrompt = (text: string) => {
     setDraft(text);
@@ -269,6 +289,8 @@ export function SpaceScreen({ info, onRename }: Props) {
                   targetId={target?.id ?? null}
                   highlightId={highlightId}
                   onChangeWithAi={changeWithAi}
+                  onDelete={removeTool}
+                  onDuplicate={copyTool}
                 />
                 <div className="grid-foot">
                   <button
@@ -298,7 +320,12 @@ export function SpaceScreen({ info, onRename }: Props) {
             onSent={() => {
               setPanelTab("conversation");
               mark(targetId ? "change" : "ask");
-              if (!targetId) knownToolsRef.current = new Set(tools.map((tool) => tool.id));
+              if (targetId) return;
+              // `tools` is from when the request was sent; the new one may be here already
+              const known = new Set(tools.map((tool) => tool.id));
+              const fresh = listTools(doc).find((tool) => !known.has(tool.id));
+              if (fresh) setHighlightId(fresh.id);
+              else knownToolsRef.current = known;
             }}
             inputRef={promptRef}
           />
@@ -315,6 +342,19 @@ export function SpaceScreen({ info, onRename }: Props) {
           onShowTool={showTool}
         />
       </div>
+
+      {deleted ? (
+        <Toast
+          text={`Deleted "${deleted.record.title || "Untitled tool"}".`}
+          actionLabel="Undo"
+          onAction={() => {
+            undeleteTool(doc, deleted);
+            setHighlightId(deleted.record.id);
+            setDeleted(null);
+          }}
+          onClose={() => setDeleted(null)}
+        />
+      ) : null}
 
       {galleryOpen ? (
         <Dialog

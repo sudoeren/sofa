@@ -16,6 +16,8 @@ type Props = {
   targetId: string | null;
   highlightId: string | null;
   onChangeWithAi: (toolId: string) => void;
+  onDelete: (toolId: string) => void;
+  onDuplicate: (toolId: string) => void;
 };
 
 export function ToolGrid({
@@ -27,6 +29,8 @@ export function ToolGrid({
   targetId,
   highlightId,
   onChangeWithAi,
+  onDelete,
+  onDuplicate,
 }: Props) {
   const [dragId, setDragId] = useState<string | null>(null);
   const [overId, setOverId] = useState<string | null>(null);
@@ -80,6 +84,8 @@ export function ToolGrid({
           dragging={dragId === tool.id}
           dropTarget={dragId !== null && dragId !== tool.id && overId === tool.id}
           onChangeWithAi={onChangeWithAi}
+          onDelete={onDelete}
+          onDuplicate={onDuplicate}
           onDragStart={onDragStart}
           onDragEnd={onDragEnd}
           onDragOver={onDragOver}

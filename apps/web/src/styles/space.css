@@ -893,10 +893,13 @@
   color: var(--muted);
   font-size: 12px;
 }
+.material-edit,
 .material-delete {
   opacity: 0.55;
 }
+.material:hover .material-edit,
 .material:hover .material-delete,
+.material-edit:focus-visible,
 .material-delete:focus-visible {
   opacity: 1;
 }
@@ -1370,4 +1373,54 @@
 
 .settings-actions-start {
   justify-content: flex-start;
+}
+
+/* stop and retry under a message */
+.msg-action {
+  margin-top: 6px;
+}
+.msg-tool + .msg-action {
+  margin-left: 6px;
+}
+.msg-working + .msg-action {
+  margin-left: 10px;
+}
+.msg-problem {
+  margin-top: 6px;
+  color: var(--danger);
+  font-size: 13px;
+}
+.material-tools {
+  display: inline-flex;
+  flex: none;
+  gap: 2px;
+}
+
+/* message with an action, above the prompt bar */
+.toast {
+  position: fixed;
+  z-index: 60;
+  left: 50%;
+  bottom: calc(120px + env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100vw - 32px);
+  padding: 8px 8px 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-pop);
+  font-size: 14px;
+  transform: translateX(-50%);
+}
+.toast-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.toast .btn,
+.toast .icon-btn {
+  flex: none;
 }

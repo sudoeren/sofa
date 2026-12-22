@@ -3,12 +3,14 @@ import clsx from "clsx";
 import {
   ArrowLeft,
   ArrowRight,
+  Copy,
   Ellipsis,
   GripVertical,
   Maximize2,
   Minimize2,
   Trash2,
   TriangleAlert,
+  Undo2,
   WandSparkles,
 } from "lucide-react";
 import {
@@ -23,7 +25,13 @@ import {
 import type * as Y from "yjs";
 import { InlineEdit } from "../components/InlineEdit";
 import { Menu, MenuItem } from "../components/Menu";
-import { deleteTool, moveTool, renameTool, setToolSpan } from "../lib/tools";
+import {
+  hasPreviousVersion,
+  moveTool,
+  renameTool,
+  setToolSpan,
+  undoToolChange,
+} from "../lib/tools";
 import { ToolView } from "../runtime";
 
 /** A tool that throws while rendering must not take the space down with it. */
@@ -74,6 +82,8 @@ type Props = {
   dragging: boolean;
   dropTarget: boolean;
   onChangeWithAi: (toolId: string) => void;
+  onDelete: (toolId: string) => void;
+  onDuplicate: (toolId: string) => void;
   onDragStart: (toolId: string, event: DragEvent<HTMLElement>) => void;
   onDragEnd: () => void;
   onDragOver: (toolId: string, event: DragEvent<HTMLElement>) => void;
@@ -93,6 +103,8 @@ export const ToolCard = memo(function ToolCard({
   dragging,
   dropTarget,
   onChangeWithAi,
+  onDelete,
+  onDuplicate,
   onDragStart,
   onDragEnd,
   onDragOver,
@@ -108,6 +120,7 @@ export const ToolCard = memo(function ToolCard({
   }, [confirming]);
 
   const wide = tool.span === 2;
+  const generating = tool.status === "generating";
 
   return (
     <article
@@ -150,7 +163,7 @@ export const ToolCard = memo(function ToolCard({
             <button
               type="button"
               className="btn btn-sm btn-danger"
-              onClick={() => deleteTool(doc, tool.id)}
+              onClick={() => onDelete(tool.id)}
             >
               Delete
             </button>
@@ -194,6 +207,28 @@ export const ToolCard = memo(function ToolCard({
                   }}
                 >
                   Change with AI
+                </MenuItem>
+                {hasPreviousVersion(doc, tool.id) ? (
+                  <MenuItem
+                    icon={<Undo2 size={16} />}
+                    disabled={generating}
+                    onSelect={() => {
+                      close();
+                      undoToolChange(doc, tool.id);
+                    }}
+                  >
+                    Switch to previous version
+                  </MenuItem>
+                ) : null}
+                <MenuItem
+                  icon={<Copy size={16} />}
+                  disabled={generating}
+                  onSelect={() => {
+                    close();
+                    onDuplicate(tool.id);
+                  }}
+                >
+                  Duplicate
                 </MenuItem>
                 <MenuItem
                   icon={wide ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
