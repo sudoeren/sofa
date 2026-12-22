@@ -82,6 +82,13 @@ export type ToolRecord = {
   updatedAt: number;
 };
 
+/** What one AI change replaced, stored under PREVIOUS_FIELD so it can be put back. */
+export type ToolVersion = Pick<
+  ToolRecord,
+  "title" | "description" | "kind" | "widgetType" | "config" | "html"
+>;
+export const PREVIOUS_FIELD = "previous";
+
 export type JsonValue =
   null | boolean | number | string | JsonValue[] | { [key: string]: JsonValue };
 
@@ -185,6 +192,50 @@ export function patchTool(doc: Y.Doc, id: string, patch: Partial<ToolRecord>): b
     if (value === undefined) tool.delete(key);
     else tool.set(key, value);
   }
+  return true;
+}
+
+export function versionOf(record: ToolRecord): ToolVersion {
+  return {
+    title: record.title,
+    description: record.description,
+    kind: record.kind,
+    html: record.html ?? "",
+    ...(record.widgetType !== undefined ? { widgetType: record.widgetType } : {}),
+    ...(record.config !== undefined ? { config: record.config } : {}),
+  };
+}
+
+/** The version before the last AI change, or null when there is none. */
+export function previousVersion(tool: Y.Map<unknown>): ToolVersion | null {
+  const value = tool.get(PREVIOUS_FIELD) as Partial<ToolVersion> | null | undefined;
+  if (!value || typeof value !== "object" || typeof value.title !== "string") return null;
+  if (value.kind === "widget" ? !value.widgetType : !value.html) return null;
+  return value as ToolVersion;
+}
+
+/**
+ * Swap a tool with its previous version, so doing it twice brings the change back. The state
+ * is kept. Call inside doc.transact. Returns false when there is nothing to restore.
+ */
+export function restorePreviousVersion(doc: Y.Doc, id: string, now = Date.now()): boolean {
+  const tool = toolsMap(doc).get(id);
+  const previous = tool ? previousVersion(tool) : null;
+  if (!tool || !previous || tool.get("status") === "generating") return false;
+  const current = readTool(tool);
+  patchTool(doc, id, {
+    title: previous.title,
+    description: previous.description ?? "",
+    kind: previous.kind,
+    widgetType: previous.widgetType,
+    config: previous.config,
+    html: previous.html ?? "",
+    status: "ready",
+    error: undefined,
+    version: (current.version ?? 0) + 1,
+    updatedAt: now,
+  });
+  tool.set(PREVIOUS_FIELD, versionOf(current));
   return true;
 }
 

@@ -4,6 +4,7 @@ import {
   listTools,
   newId,
   nextToolOrder,
+  PREVIOUS_FIELD,
   patchTool,
   putTool,
   readTool,
@@ -15,6 +16,7 @@ import {
   toolStateMap,
   toolsMap,
   type UserRef,
+  versionOf,
 } from "@sofa/shared";
 import type { WidgetDef } from "@sofa/widgets";
 import { type ToolSet, tool } from "ai";
@@ -388,6 +390,8 @@ export class GenerationSession {
       const record = readTool(map);
       const built = build(record);
       if ("error" in built) return { ok: false, error: built.error };
+      // One step back per request: keep what was there before the request, not between calls.
+      if (!already) map.set(PREVIOUS_FIELD, versionOf(record));
       const title = cleanTitle(built.patch.title ?? record.title, record.title || "Tool");
       patchTool(doc, toolId, {
         ...built.patch,
