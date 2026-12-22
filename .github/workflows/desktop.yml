@@ -1,0 +1,74 @@
+name: Desktop apps
+
+# Builds the installers and starts each packaged app once. Release calls this; run it by
+# hand to try a change on Windows and macOS.
+on:
+  workflow_call:
+  workflow_dispatch:
+  pull_request:
+    paths: ["apps/desktop/**", ".github/workflows/desktop.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Linux, os: ubuntu-latest, app: dist/linux-unpacked/sofa-desktop, files: 3 }
+          - { name: Windows, os: windows-latest, app: dist/win-unpacked/Sofa.exe, files: 1 }
+          - {
+              name: macOS,
+              os: macos-latest,
+              app: dist/mac-arm64/Sofa.app/Contents/MacOS/Sofa,
+              files: 2,
+            }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: apps/desktop
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --filter @sofa/desktop
+      - name: Prepare Linux
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq rpm > /dev/null
+          # the runner blocks the browser sandbox for programs it does not know
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Build
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+          GH_TOKEN: ${{ github.token }}
+        run: pnpm dist
+      - name: Check the signature
+        if: runner.os == 'macOS'
+        run: |
+          codesign --verify --deep --strict dist/mac-arm64/Sofa.app
+          codesign --verify --deep --strict dist/mac/Sofa.app
+      - name: Start the packaged app
+        env:
+          SOFA_SMOKE_TEST: "1"
+        run: ${{ matrix.app }} ${{ runner.os == 'Linux' && '--ozone-platform=headless' || '' }}
+      - name: Collect the installers
+        run: |
+          mkdir out && cp dist/Sofa-*.{exe,dmg,AppImage,deb,rpm} out/ 2> /dev/null || true
+          ls -l out
+          [ "$(ls out | wc -l)" -eq ${{ matrix.files }} ]
+      - uses: actions/upload-artifact@v7
+        with:
+          name: desktop-${{ matrix.name }}
+          path: apps/desktop/out/*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7

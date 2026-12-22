@@ -9,8 +9,12 @@ permissions:
   packages: write
 
 jobs:
-  release:
-    name: Publish image and release notes
+  desktop:
+    name: Desktop apps
+    uses: ./.github/workflows/desktop.yml
+
+  image:
+    name: Publish image
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -55,7 +59,19 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-      - name: Create the GitHub release
+  release:
+    name: Create the GitHub release
+    needs: [image, desktop]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: desktop-*
+          path: installers
+          merge-multiple: true
+      - name: Create the release with the installers
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ github.ref_name }}
@@ -63,10 +79,11 @@ jobs:
           set -euo pipefail
           prerelease=""
           case "$TAG" in *-*) prerelease="--prerelease" ;; esac
-          gh release create "$TAG" --generate-notes --verify-tag $prerelease --title "Sofa $TAG"
+          (cd installers && sha256sum Sofa-* > SHA256SUMS.txt && cat SHA256SUMS.txt)
+          gh release create "$TAG" installers/* --generate-notes --verify-tag $prerelease --title "Sofa $TAG"
 
   deploy:
-    name: Deploy demo
+    name: Deploy sofa.erencakar.com
     # Stable releases of this repository only; pre-releases (v1.2.0-rc.1) are not deployed.
     if: github.repository == 'sudoeren/sofa' && !contains(github.ref_name, '-')
     needs: release
@@ -115,5 +132,5 @@ jobs:
             if curl -fsS https://sofa.erencakar.com/api/config > /dev/null; then echo "Live"; exit 0; fi
             sleep 5
           done
-          echo "::error::The demo did not answer after deploying"
+          echo "::error::The site did not answer after deploying"
           exit 1
