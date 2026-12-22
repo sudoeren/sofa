@@ -49,6 +49,15 @@ const MAX_REPLY_CHARS = 2000;
 
 type Outcome = { status: ChatStatus; text: string };
 type Queue = { tail: Promise<void>; size: number };
+/** one accepted request, from the moment it is queued until its message is settled */
+type Job = { spaceId: string; controller: AbortController; started: boolean };
+
+const STOPPED_TEXT = "Stopped before it finished.";
+
+/** Abort reason when a member stops a request, as opposed to a timeout. */
+class StoppedError extends Error {
+  override name = "StoppedError";
+}
 
 function timeoutError(): Error {
   const error = new Error("The generation timed out.");
@@ -73,6 +82,8 @@ export function createAiServiceWith(
   const maxQueue = options.maxQueue ?? DEFAULT_MAX_QUEUE;
   const now = options.now ?? Date.now;
   const queues = new Map<string, Queue>();
+  /** by assistant message id */
+  const jobs = new Map<string, Job>();
   let systemPrompt: string | null = null;
 
   /** Log lines never carry request bodies or error objects, only sanitized text. */
@@ -220,6 +231,7 @@ export function createAiServiceWith(
     body: GenerateBody,
     userMessageId: string,
     assistantId: string,
+    controller: AbortController,
   ): Promise<void> {
     const choice = resolveProvider(config, body.ai);
     const secrets = [body.ai?.apiKey];
@@ -241,7 +253,6 @@ export function createAiServiceWith(
       },
     });
 
-    const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(timeoutError()), timeoutMs);
     let outcome: Outcome;
     try {
@@ -266,11 +277,15 @@ export function createAiServiceWith(
         outcome = await Promise.race([work, aborted]);
       }
     } catch (error) {
-      const failure = describeFailure(error, choice, [config.ai.apiKey, ...secrets]);
-      log(`generation failed in space ${spaceId.slice(0, 6)}: ${failure.log}`, secrets);
       const kept =
         session.changes.length > 0 ? ` Before that I ${summarize(session.changes)}.` : "";
-      outcome = { status: "error", text: `${failure.chat}${kept}` };
+      if (controller.signal.reason instanceof StoppedError) {
+        outcome = { status: "done", text: `${STOPPED_TEXT}${kept}` };
+      } else {
+        const failure = describeFailure(error, choice, [config.ai.apiKey, ...secrets]);
+        log(`generation failed in space ${spaceId.slice(0, 6)}: ${failure.log}`, secrets);
+        outcome = { status: "error", text: `${failure.chat}${kept}` };
+      }
     } finally {
       clearTimeout(timer);
       controller.abort();
@@ -345,18 +360,43 @@ export function createAiServiceWith(
 
       queue.size++;
       queues.set(spaceId, queue);
+      const job: Job = { spaceId, controller: new AbortController(), started: false };
+      jobs.set(assistantId, job);
       queue.tail = queue.tail
-        .then(() => runJob(spaceId, body, userMessageId, assistantId))
+        .then(() => {
+          // stopped while waiting: cancel() has already settled the message
+          if (job.controller.signal.aborted) return;
+          job.started = true;
+          return runJob(spaceId, body, userMessageId, assistantId, job.controller);
+        })
         .catch((error) => {
           log(`generation crashed: ${describeFailure(error, null, [body.ai?.apiKey]).log}`, [
             body.ai?.apiKey,
           ]);
         })
         .finally(() => {
+          jobs.delete(assistantId);
           queue.size--;
           if (queue.size === 0 && queues.get(spaceId) === queue) queues.delete(spaceId);
         });
       return { messageId: assistantId };
+    },
+
+    cancel(spaceId, messageId) {
+      const job = jobs.get(messageId);
+      if (job?.spaceId !== spaceId || job.controller.signal.aborted) return false;
+      job.controller.abort(new StoppedError(STOPPED_TEXT));
+      if (!job.started) {
+        // Its turn may be minutes away; do not leave the message waiting until then.
+        deps.docs
+          .transact(spaceId, (doc) =>
+            patchChatMessage(doc, messageId, { status: "done", text: STOPPED_TEXT }),
+          )
+          .catch((error) =>
+            log(`could not settle a stopped request: ${describeFailure(error, null).log}`),
+          );
+      }
+      return true;
     },
   };
 }

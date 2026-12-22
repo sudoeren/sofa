@@ -1,4 +1,10 @@
-import { materialsArray, putTool, toolsMap } from "@sofa/shared";
+import {
+  materialsArray,
+  previousVersion,
+  putTool,
+  restorePreviousVersion,
+  toolsMap,
+} from "@sofa/shared";
 import type { LanguageModel } from "ai";
 import { MockLanguageModelV4 } from "ai/test";
 import { describe, expect, it } from "vitest";
@@ -728,5 +734,102 @@ describe("without any AI", () => {
     const message = await settled(doc, messageId);
     expect(tools(doc)).toHaveLength(1);
     expect(message.text).toContain("Changing a tool needs an AI");
+  });
+});
+
+describe("stopping a request", () => {
+  it("stops a running request, removes its empty card and lets the next one run", async () => {
+    const hold = deferred();
+    const model = scriptedModel(
+      [
+        [{ text: "never used" }],
+        [{ call: "create_widget", input: voteInput }],
+        [{ text: "Made." }],
+      ],
+      (index) => (index === 0 ? hold.promise : Promise.resolve()),
+    );
+    const { doc, service } = setup(model);
+    const first = await service.generate(SPACE, body("slow one"));
+    const second = await service.generate(SPACE, body("a vote"));
+    await new Promise((resolve) => setTimeout(resolve, 20));
+
+    expect(service.cancel("another-space", first.messageId)).toBe(false);
+    expect(service.cancel(SPACE, first.messageId)).toBe(true);
+    expect(service.cancel(SPACE, first.messageId)).toBe(false);
+    expect(await settled(doc, first.messageId)).toMatchObject({
+      status: "done",
+      text: "Stopped before it finished.",
+    });
+    expect(await settled(doc, second.messageId)).toMatchObject({ status: "done", text: "Made." });
+    hold.resolve();
+    expectConsistent(doc);
+    expect(tools(doc)).toHaveLength(1);
+    expect(service.cancel(SPACE, second.messageId)).toBe(false);
+  });
+
+  it("settles a waiting request at once and never sends it to the model", async () => {
+    const hold = deferred();
+    const model = scriptedModel([[{ text: "first" }]], () => hold.promise);
+    const { doc, service } = setup(model);
+    const first = await service.generate(SPACE, body("slow one"));
+    const waiting = await service.generate(SPACE, body("waiting"));
+    expect(service.cancel(SPACE, waiting.messageId)).toBe(true);
+    expect((await settled(doc, waiting.messageId)).text).toBe("Stopped before it finished.");
+    expect(chat(doc).find((m) => m.id === first.messageId)?.status).toBe("pending");
+    hold.resolve();
+    expect((await settled(doc, first.messageId)).text).toBe("first");
+    expect(model.doStreamCalls).toHaveLength(1);
+    expectConsistent(doc);
+  });
+
+  it("puts a tool that was being changed back to ready", async () => {
+    const hold = deferred();
+    const { doc, service } = setup(scriptedModel([[{ text: "x" }]], () => hold.promise));
+    const toolId = seedTool(doc, "widget");
+    const { messageId } = await service.generate(SPACE, body("change it", { toolId }));
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(tools(doc)[0]?.status).toBe("generating");
+    service.cancel(SPACE, messageId);
+    await settled(doc, messageId);
+    hold.resolve();
+    expect(tools(doc)[0]).toMatchObject({ status: "ready", version: 3 });
+  });
+});
+
+describe("the previous version", () => {
+  it("is what the tool was before the request, also when it is updated twice", async () => {
+    const { doc, service } = setup([
+      [{ call: "update_html_tool", input: { toolId: "tool-1", html: GOOD_HTML, title: "One" } }],
+      [{ call: "update_html_tool", input: { toolId: "tool-1", html: GOOD_HTML, title: "Two" } }],
+      [{ text: "Rebuilt." }],
+    ]);
+    const toolId = seedTool(doc, "widget", { "vote:u1": "a" });
+    const before = tools(doc)[0];
+    const { messageId } = await service.generate(SPACE, body("as a page", { toolId }));
+    await settled(doc, messageId);
+    expect(tools(doc)[0]).toMatchObject({ title: "Two", kind: "html" });
+    const map = toolsMap(doc).get(toolId);
+    expect(map && previousVersion(map)).toMatchObject({ title: "Dinner vote", kind: "widget" });
+
+    doc.transact(() => restorePreviousVersion(doc, toolId));
+    expect(tools(doc)[0]).toMatchObject({
+      title: "Dinner vote",
+      kind: "widget",
+      widgetType: "vote",
+      config: before?.config,
+      html: "",
+    });
+    expect(stateOf(doc, toolId)).toEqual({ "vote:u1": "a" });
+  });
+
+  it("is not kept for a tool created in the same request", async () => {
+    const { doc, service } = setup([
+      [{ call: "create_widget", input: voteInput }],
+      [{ text: "Made." }],
+    ]);
+    const { messageId } = await service.generate(SPACE, body("a vote"));
+    await settled(doc, messageId);
+    const map = toolsMap(doc).get(tools(doc)[0]?.id ?? "");
+    expect(map && previousVersion(map)).toBeNull();
   });
 });

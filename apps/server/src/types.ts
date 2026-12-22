@@ -49,6 +49,11 @@ export interface AiService {
    * message done or error).
    */
   generate(spaceId: string, body: GenerateBody): Promise<{ messageId: string }>;
+  /**
+   * Stop a waiting or running request by its assistant message id. Changes already made are
+   * kept. Returns false when the space has no such request in progress.
+   */
+  cancel(spaceId: string, messageId: string): boolean;
 }
 
 export type AiDeps = { docs: SpaceDocs; files: FileStore };
