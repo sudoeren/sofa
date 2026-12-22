@@ -7,6 +7,7 @@ import { ApiError, getSpace, unlockSpace } from "../lib/api";
 import { SpaceProvider } from "../lib/space";
 import {
   clearSpaceToken,
+  forgetSpace,
   getSpaceToken,
   loadIdentity,
   NAME_MAX,
@@ -48,8 +49,10 @@ function SpaceEntry({ spaceId }: { spaceId: string }) {
       .then((info) => setLoad({ state: "ready", info }))
       .catch((cause: unknown) => {
         if (controller.signal.aborted) return;
-        if (cause instanceof ApiError && cause.status === 404) setLoad({ state: "missing" });
-        else
+        if (cause instanceof ApiError && cause.status === 404) {
+          forgetSpace(spaceId);
+          setLoad({ state: "missing" });
+        } else
           setLoad({
             state: "error",
             message: cause instanceof Error ? cause.message : "Could not open the space.",

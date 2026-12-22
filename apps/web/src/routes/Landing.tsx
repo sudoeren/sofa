@@ -10,6 +10,7 @@ import { ThemeToggle } from "../components/ThemeToggle";
 import { createSpace, getConfig } from "../lib/api";
 import { setSpaceToken } from "../lib/storage";
 import { DemoSpace } from "./landing/DemoSpace";
+import { RecentSpaces } from "./landing/RecentSpaces";
 import { Showcase } from "./landing/Showcase";
 import { Examples, ImportSpace } from "./landing/StartOptions";
 import "../styles/landing.css";
@@ -190,6 +191,7 @@ export function Landing() {
             small game. It appears for everyone at once, and asking again changes it.
           </p>
           {startForm}
+          <RecentSpaces />
           <Examples examples={config?.examples ?? []} />
           <ImportSpace />
         </section>
@@ -217,8 +219,8 @@ export function Landing() {
         <section className="lp-section" id="tools">
           <h2 className="lp-h2">Ready-made tools, or one written for you</h2>
           <p className="lp-sub">
-            Eight built-in tools work without any AI key. Ask for something else and the AI writes
-            it from scratch, in a sandbox with no network access.
+            Ten built-in tools work without any AI key. Ask for something else and the AI writes it
+            from scratch, in a sandbox with no network access.
           </p>
           <Showcase />
         </section>

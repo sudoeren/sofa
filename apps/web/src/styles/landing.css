@@ -836,3 +836,56 @@
 .import-link:disabled {
   cursor: progress;
 }
+
+/* spaces opened in this browser */
+.recent-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.recent {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding-right: 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  transition: border-color 0.12s ease;
+}
+.recent:hover {
+  border-color: var(--text);
+}
+.recent-link {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+  padding: 10px 8px 10px 14px;
+  border-radius: var(--radius);
+  color: var(--text);
+  text-align: left;
+  text-decoration: none;
+}
+.recent-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.recent-time,
+.recent-note {
+  flex: none;
+  color: var(--muted);
+  font-size: 12px;
+}
+.recent-note {
+  margin: 8px 0 0;
+}
