@@ -14,6 +14,7 @@ import { InlineEdit, newKeyId } from "./shared";
 import type { WidgetProps } from "./types";
 import "./common.css";
 import "./seating.css";
+import { t } from "../lib/i18n";
 
 const POOL = "pool";
 const DRAG_THRESHOLD = 6;
@@ -90,7 +91,7 @@ export function Seating({ config, data, set, del }: WidgetProps<SeatingConfig>) 
   function addTable() {
     const last = tables[tables.length - 1];
     set(`table:${newKeyId()}`, {
-      name: `Table ${tables.length + 1}`,
+      name: t("Table {length}", { length: tables.length + 1 }),
       seats: last?.seats ?? 6,
       order: orderAfter(tables.filter((table) => !table.fromConfig)),
     });
@@ -206,7 +207,7 @@ export function Seating({ config, data, set, del }: WidgetProps<SeatingConfig>) 
       <div className="st-bar">
         {selected ? (
           <>
-            <span className="w-small w-muted st-bar-label">Moving</span>
+            <span className="w-small w-muted st-bar-label">{t("Moving")}</span>
             <span className="w-grow st-bar-name">
               <InlineEdit
                 key={`${selected.id}:${editKey}`}
@@ -219,15 +220,15 @@ export function Seating({ config, data, set, del }: WidgetProps<SeatingConfig>) 
                       })
                     : setEditKey(editKey + 1)
                 }
-                ariaLabel={`Name of ${selected.name}`}
+                ariaLabel={t("Name of {name}", { name: selected.name })}
                 maxLength={40}
               />
             </span>
             <button
               type="button"
               className="w-icon-btn st-danger"
-              aria-label={`Remove ${selected.name}`}
-              title="Remove guest"
+              aria-label={t("Remove {name}", { name: selected.name })}
+              title={t("Remove guest")}
               onClick={() => removeGuest(selected)}
             >
               <Trash2 size={14} aria-hidden="true" />
@@ -235,8 +236,8 @@ export function Seating({ config, data, set, del }: WidgetProps<SeatingConfig>) 
             <button
               type="button"
               className="w-icon-btn"
-              aria-label="Cancel selection"
-              title="Cancel"
+              aria-label={t("Cancel selection")}
+              title={t("Cancel")}
               onClick={() => {
                 setSelectedId(null);
                 setRefusedAt(null);
@@ -247,7 +248,10 @@ export function Seating({ config, data, set, del }: WidgetProps<SeatingConfig>) 
           </>
         ) : (
           <span className="w-small w-muted w-grow st-hint">
-            {seatedCount} of {guests.length} seated. Tap or drag a guest to move.
+            {t("{n} of {total} seated. Tap or drag a guest to move.", {
+              n: seatedCount,
+              total: guests.length,
+            })}
           </span>
         )}
       </div>
@@ -255,21 +259,21 @@ export function Seating({ config, data, set, del }: WidgetProps<SeatingConfig>) 
       <section
         className={`st-pool${drag?.over === POOL ? " is-over" : ""}`}
         data-drop={POOL}
-        aria-label="Unseated guests"
+        aria-label={t("Unseated guests")}
       >
         <div className="st-pool-head">
-          <h4 className="st-heading">Unseated</h4>
+          <h4 className="st-heading">{t("Unseated")}</h4>
           <span className="w-chip w-num">{pool.length}</span>
           <span className="w-grow" />
           {selected?.tableId && (
             <button type="button" className="w-btn st-place" onClick={() => placeSelected(POOL)}>
-              Unseat {selected.name}
+              {t("Unseat {name}", { name: selected.name })}
             </button>
           )}
         </div>
         {pool.length === 0 ? (
           <div className="w-small w-muted st-pool-empty">
-            {guests.length === 0 ? "No guests yet." : "Everyone has a seat."}
+            {guests.length === 0 ? t("No guests yet.") : t("Everyone has a seat.")}
           </div>
         ) : (
           <ul className="st-guests">{pool.map(chip)}</ul>
@@ -280,15 +284,15 @@ export function Seating({ config, data, set, del }: WidgetProps<SeatingConfig>) 
               className="w-input"
               value={newGuest}
               onChange={(event) => setNewGuest(event.target.value)}
-              placeholder="Add a guest"
-              aria-label="Name of the guest to add"
+              placeholder={t("Add a guest")}
+              aria-label={t("Name of the guest to add")}
               maxLength={40}
             />
             <button
               type="submit"
               className="w-btn st-add-btn"
               disabled={!newGuest.trim()}
-              aria-label="Add guest"
+              aria-label={t("Add guest")}
             >
               <Plus size={15} aria-hidden="true" />
             </button>
@@ -321,14 +325,14 @@ export function Seating({ config, data, set, del }: WidgetProps<SeatingConfig>) 
                         ? writeTable(table, { name: name.slice(0, 40) })
                         : setEditKey(editKey + 1)
                     }
-                    ariaLabel={`Name of ${table.name}`}
+                    ariaLabel={t("Name of {name}", { name: table.name })}
                     maxLength={40}
                   />
                 </span>
                 <button
                   type="button"
                   className="w-icon-btn st-step"
-                  aria-label={`One seat fewer at ${table.name}`}
+                  aria-label={t("One seat fewer at {name}", { name: table.name })}
                   disabled={table.seats <= Math.max(1, taken)}
                   onClick={() => writeTable(table, { seats: table.seats - 1 })}
                 >
@@ -336,14 +340,14 @@ export function Seating({ config, data, set, del }: WidgetProps<SeatingConfig>) 
                 </button>
                 <span
                   className={`w-num w-small st-count${over ? " is-over" : ""}`}
-                  title={`${taken} of ${table.seats} seats taken`}
+                  title={t("{taken} of {seats} seats taken", { taken, seats: table.seats })}
                 >
                   {taken}/{table.seats}
                 </span>
                 <button
                   type="button"
                   className="w-icon-btn st-step"
-                  aria-label={`One seat more at ${table.name}`}
+                  aria-label={t("One seat more at {name}", { name: table.name })}
                   disabled={table.seats >= MAX_SEATS}
                   onClick={() => writeTable(table, { seats: table.seats + 1 })}
                 >
@@ -352,8 +356,10 @@ export function Seating({ config, data, set, del }: WidgetProps<SeatingConfig>) 
                 <button
                   type="button"
                   className="w-icon-btn st-quiet"
-                  aria-label={`Remove ${table.name}`}
-                  title={taken > 0 ? "Remove table (its guests become unseated)" : "Remove table"}
+                  aria-label={t("Remove {name}", { name: table.name })}
+                  title={
+                    taken > 0 ? t("Remove table (its guests become unseated)") : t("Remove table")
+                  }
                   onClick={() => removeTable(table)}
                 >
                   <X size={14} aria-hidden="true" />
@@ -369,22 +375,30 @@ export function Seating({ config, data, set, del }: WidgetProps<SeatingConfig>) 
               <div className="st-table-foot">
                 {refusedAt === table.id && full ? (
                   <span className="w-small st-over-text" role="status">
-                    Full: {table.seats === 1 ? "the only seat is" : `all ${table.seats} seats are`}{" "}
-                    taken
+                    {table.seats === 1
+                      ? t("Full: the only seat is taken")
+                      : t("Full: all {seats} seats are taken", { seats: table.seats })}
                   </span>
                 ) : (
                   <span className={`w-small ${over ? "st-over-text" : "w-muted"}`}>
-                    {over ? `Over by ${taken - table.seats}` : full ? "Full" : `${free} free`}
+                    {over
+                      ? t("Over by {seats}", { seats: taken - table.seats })
+                      : full
+                        ? t("Full")
+                        : t("{free} free", { free })}
                   </span>
                 )}
                 {selected && !sitsHere && (
                   <button
                     type="button"
                     className={`w-btn st-place${full ? "" : " w-btn-primary"}`}
-                    aria-label={`Seat ${selected.name} at ${table.name}`}
+                    aria-label={t("Seat {name} at {name2}", {
+                      name: selected.name,
+                      name2: table.name,
+                    })}
                     onClick={() => placeSelected(table.id)}
                   >
-                    Seat here
+                    {t("Seat here")}
                   </button>
                 )}
               </div>
@@ -394,7 +408,7 @@ export function Seating({ config, data, set, del }: WidgetProps<SeatingConfig>) 
         {allowAdd && (
           <button type="button" className="st-add-table" onClick={addTable}>
             <Plus size={15} aria-hidden="true" />
-            Add a table
+            {t("Add a table")}
           </button>
         )}
       </div>

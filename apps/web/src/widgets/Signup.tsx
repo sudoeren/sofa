@@ -6,6 +6,7 @@ import { Avatar, asRecord, entriesWithPrefix, InlineEdit, newKeyId } from "./sha
 import type { WidgetProps } from "./types";
 import "./common.css";
 import "./signup.css";
+import { t } from "../lib/i18n";
 
 type Slot = { id: string; label: string; detail: string; capacity: number | null; at: number };
 type Person = { id: string; name: string; color?: string; at: number };
@@ -72,7 +73,7 @@ export function readPeople(data: ToolState, slotId: string): Person[] {
     if (!record) continue;
     out.push({
       id,
-      name: text(record.name, 60) || "Someone",
+      name: text(record.name, 60) || t("Someone"),
       color: typeof record.color === "string" ? record.color : undefined,
       at: typeof record.at === "number" ? record.at : 0,
     });
@@ -127,7 +128,7 @@ export function Signup({ config, data, set, del, me, members }: WidgetProps<Sign
       list.map((person) => (
         <li key={person.id} className="su-person">
           <Avatar size={20} member={person} />
-          <span>{person.id === me.id ? "You" : person.name}</span>
+          <span>{person.id === me.id ? t("You") : person.name}</span>
         </li>
       ));
 
@@ -138,13 +139,21 @@ export function Signup({ config, data, set, del, me, members }: WidgetProps<Sign
           {slot.detail ? <div className="w-small w-muted">{slot.detail}</div> : null}
         </div>
         <span className="su-count w-small w-num">
-          {slot.capacity === null ? placed.length : `${placed.length} of ${slot.capacity}`}
+          {slot.capacity === null
+            ? placed.length
+            : t("{length} of {capacity}", { length: placed.length, capacity: slot.capacity })}
         </span>
         <button
           type="button"
           className={`w-btn su-join${joined || full ? "" : " w-btn-primary"}`}
           disabled={!joined && atLimit}
-          aria-label={`${joined ? "Leave" : full ? "Join the waiting list for" : "Sign up for"} ${slot.label}`}
+          aria-label={
+            joined
+              ? t("Leave {label}", { label: slot.label })
+              : full
+                ? t("Join the waiting list for {label}", { label: slot.label })
+                : t("Sign up for {label}", { label: slot.label })
+          }
           onClick={() =>
             joined
               ? del(`join:${slot.id}:${me.id}`)
@@ -155,17 +164,20 @@ export function Signup({ config, data, set, del, me, members }: WidgetProps<Sign
                 })
           }
         >
-          {joined ? "Leave" : full ? "Wait" : "Sign up"}
+          {joined ? t("Leave") : full ? t("Wait") : t("Sign up")}
         </button>
         {placed.length > 0 ? (
-          <ul className="su-people" aria-label={`Signed up for ${slot.label}`}>
+          <ul className="su-people" aria-label={t("Signed up for {label}", { label: slot.label })}>
             {names(placed)}
           </ul>
         ) : null}
         {waiting.length > 0 ? (
           <div className="su-waiting">
-            <span className="w-small w-muted">Waiting list</span>
-            <ul className="su-people" aria-label={`Waiting list for ${slot.label}`}>
+            <span className="w-small w-muted">{t("Waiting list")}</span>
+            <ul
+              className="su-people"
+              aria-label={t("Waiting list for {label}", { label: slot.label })}
+            >
               {names(waiting)}
             </ul>
           </div>
@@ -178,7 +190,9 @@ export function Signup({ config, data, set, del, me, members }: WidgetProps<Sign
     <div className="w-root su-root">
       {slots.length === 0 ? (
         <div className="w-empty">
-          {config.allowAdd ? "Nothing to sign up for yet. Add the first one below." : "Empty."}
+          {config.allowAdd
+            ? t("Nothing to sign up for yet. Add the first one below.")
+            : t("Empty.")}
         </div>
       ) : editing ? (
         <ul className="su-list">
@@ -188,7 +202,7 @@ export function Signup({ config, data, set, del, me, members }: WidgetProps<Sign
                 <InlineEdit
                   value={slot.label}
                   onCommit={(next) => save(slot, { label: next })}
-                  ariaLabel={`Rename ${slot.label}`}
+                  ariaLabel={t("Rename {label}", { label: slot.label })}
                   maxLength={120}
                   required
                 />
@@ -196,8 +210,8 @@ export function Signup({ config, data, set, del, me, members }: WidgetProps<Sign
                   className="w-small"
                   value={slot.detail}
                   onCommit={(next) => save(slot, { detail: next })}
-                  ariaLabel={`Details of ${slot.label}`}
-                  placeholder="Time, place"
+                  ariaLabel={t("Details of {label}", { label: slot.label })}
+                  placeholder={t("Time, place")}
                   maxLength={200}
                 />
               </div>
@@ -208,16 +222,16 @@ export function Signup({ config, data, set, del, me, members }: WidgetProps<Sign
                   value={slot.capacity === null ? "" : String(slot.capacity)}
                   onCommit={(next) => save(slot, { capacity: parseCapacity(next) })}
                   accept={(next) => next === "" || parseCapacity(next) !== null}
-                  ariaLabel={`Places for ${slot.label}`}
-                  placeholder="No limit"
+                  ariaLabel={t("Places for {label}", { label: slot.label })}
+                  placeholder={t("No limit")}
                   maxLength={3}
                 />
-                places
+                {t("places")}
               </span>
               <button
                 type="button"
                 className="w-icon-btn"
-                aria-label={`Remove ${slot.label}`}
+                aria-label={t("Remove {label}", { label: slot.label })}
                 onClick={() => set(`removed:${slot.id}`, true)}
               >
                 <Trash2 size={15} aria-hidden="true" />
@@ -235,8 +249,8 @@ export function Signup({ config, data, set, del, me, members }: WidgetProps<Sign
             className="w-input"
             value={label}
             maxLength={120}
-            placeholder="Add a shift, seat or role"
-            aria-label="Add something to sign up for"
+            placeholder={t("Add a shift, seat or role")}
+            aria-label={t("Add something to sign up for")}
             onChange={(event) => setLabel(event.target.value)}
           />
           <input
@@ -244,12 +258,12 @@ export function Signup({ config, data, set, del, me, members }: WidgetProps<Sign
             value={places}
             inputMode="numeric"
             maxLength={3}
-            placeholder="Places"
-            aria-label="Number of places, empty for no limit"
+            placeholder={t("Places")}
+            aria-label={t("Number of places, empty for no limit")}
             onChange={(event) => setPlaces(event.target.value.replace(/\D/g, ""))}
           />
           <button type="submit" className="w-btn" disabled={!label.trim()}>
-            <Plus size={15} aria-hidden="true" /> Add
+            <Plus size={15} aria-hidden="true" /> {t("Add")}
           </button>
         </form>
       ) : null}
@@ -257,10 +271,10 @@ export function Signup({ config, data, set, del, me, members }: WidgetProps<Sign
       <div className="w-row-between su-foot">
         <span className="w-small w-muted" aria-live="polite">
           {limit !== null
-            ? `You have ${mine} of up to ${limit}`
+            ? t("You have {mine} of up to {limit}", { mine, limit })
             : mine === 0
-              ? "You have not signed up yet"
-              : `You signed up for ${mine}`}
+              ? t("You have not signed up yet")
+              : t("You signed up for {mine}", { mine })}
         </span>
         {config.allowAdd && slots.length > 0 ? (
           <button
@@ -270,7 +284,7 @@ export function Signup({ config, data, set, del, me, members }: WidgetProps<Sign
             onClick={() => setEditing(!editing)}
           >
             {editing ? (
-              "Done"
+              t("Done")
             ) : (
               <>
                 <Pencil size={13} aria-hidden="true" /> Edit

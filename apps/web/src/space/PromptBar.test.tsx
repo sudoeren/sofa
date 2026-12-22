@@ -79,7 +79,11 @@ describe("PromptBar", () => {
     await user.type(input, "{Enter}");
     await waitFor(() => expect(onSent).toHaveBeenCalledTimes(1));
     expect(String(fetchMock.mock.calls[0]?.[0])).toBe(`/api/spaces/${SPACE}/generate`);
-    expect(sentBody()).toEqual({ prompt: "A poll\nfor dinner", user: { id: "u1", name: "Deniz" } });
+    expect(sentBody()).toEqual({
+      prompt: "A poll\nfor dinner",
+      user: { id: "u1", name: "Deniz" },
+      lang: "en",
+    });
     expect(input.value).toBe("");
   });
 

@@ -3,6 +3,8 @@ import clsx from "clsx";
 import { X } from "lucide-react";
 import { useEffect, useId } from "react";
 import { Credit } from "../components/Credit";
+import { Preferences } from "../components/Preferences";
+import { t } from "../lib/i18n";
 import { Conversation } from "./Conversation";
 import { Materials } from "./Materials";
 
@@ -32,8 +34,8 @@ export function SidePanel({
 }: Props) {
   const baseId = useId();
   const tabs: { id: PanelTab; label: string }[] = [
-    { id: "materials", label: "Materials" },
-    { id: "conversation", label: "Conversation" },
+    { id: "materials", label: t("Materials") },
+    { id: "conversation", label: t("Conversation") },
   ];
 
   useEffect(() => {
@@ -51,9 +53,9 @@ export function SidePanel({
   return (
     <>
       <div className="panel-backdrop" onClick={onClose} aria-hidden="true" />
-      <aside className="panel" aria-label="Materials and conversation">
+      <aside className="panel" aria-label={t("Materials and conversation")}>
         <div className="panel-head">
-          <div className="tabs" role="tablist" aria-label="Side panel">
+          <div className="tabs" role="tablist" aria-label={t("Side panel")}>
             {tabs.map((item) => (
               <button
                 key={item.id}
@@ -79,7 +81,7 @@ export function SidePanel({
                   <span className="tab-count">{materialCount}</span>
                 ) : null}
                 {item.id === "conversation" && pendingCount > 0 ? (
-                  <span className="tab-dot" role="img" aria-label="working" />
+                  <span className="tab-dot" role="img" aria-label={t("working")} />
                 ) : null}
               </button>
             ))}
@@ -87,7 +89,7 @@ export function SidePanel({
           <button
             type="button"
             className="icon-btn panel-close"
-            aria-label="Close panel"
+            aria-label={t("Close panel")}
             onClick={onClose}
           >
             <X size={18} aria-hidden="true" />
@@ -106,6 +108,7 @@ export function SidePanel({
           )}
         </div>
         <div className="panel-foot">
+          <Preferences />
           <Credit />
         </div>
       </aside>

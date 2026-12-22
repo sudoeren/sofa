@@ -6,13 +6,18 @@ import { Avatar, asRecord, entriesWithPrefix, InlineEdit, newKeyId } from "./sha
 import type { WidgetProps } from "./types";
 import "./common.css";
 import "./availability.css";
+import { msg, t } from "../lib/i18n";
 
 type Slot = { id: string; label: string; createdAt: number };
 type Answer = "yes" | "maybe" | "no";
 type Person = { id: string; name: string; color?: string; present: boolean };
 
 const MAX_SLOTS = 40;
-const ANSWER_WORD: Record<Answer, string> = { yes: "yes", maybe: "maybe", no: "no" };
+const ANSWER_WORD: Record<Answer, string> = {
+  yes: msg("yes"),
+  maybe: msg("maybe"),
+  no: msg("no"),
+};
 
 function readSlots(config: AvailabilityConfig, data: ToolState): Slot[] {
   const out: Slot[] = [];
@@ -77,7 +82,7 @@ function readPeople(
     const stored = asRecord(data[`who:${memberId}`]);
     others.set(memberId, {
       id: memberId,
-      name: typeof stored?.name === "string" && stored.name.trim() ? stored.name : "Someone",
+      name: typeof stored?.name === "string" && stored.name.trim() ? stored.name : t("Someone"),
       color: typeof stored?.color === "string" ? stored.color : undefined,
       present: false,
     });
@@ -170,17 +175,18 @@ export function Availability({
             <>
               <Star size={13} aria-hidden="true" className="av-best-icon" />
               <span>
-                <span className="w-muted">Best so far: </span>
+                <span className="w-muted">{t("Best so far:")} </span>
                 <span className="w-strong">{bestLabels.join(", ")}</span>
                 <span className="w-muted">
-                  {" "}
-                  ({bestYes} of {answers.size} can make it)
+                  {` (${t("{yes} of {people} can make it", { yes: bestYes, people: answers.size })})`}
                 </span>
               </span>
             </>
           ) : (
             <span className="w-muted">
-              Tap the cells in your row: yes{allowMaybe ? ", maybe" : ""}, no, then clear.
+              {allowMaybe
+                ? t("Tap the cells in your row: yes, maybe, no, then clear.")
+                : t("Tap the cells in your row: yes, no, then clear.")}
             </span>
           )}
         </div>
@@ -189,8 +195,8 @@ export function Availability({
       {slots.length === 0 ? (
         <div className="w-empty">
           {config.allowAdd
-            ? "No times yet. Add the first one below."
-            : "No times to choose from yet."}
+            ? t("No times yet. Add the first one below.")
+            : t("No times to choose from yet.")}
         </div>
       ) : editing ? (
         <ul className="av-edit-list">
@@ -199,14 +205,14 @@ export function Availability({
               <InlineEdit
                 value={slot.label}
                 onCommit={(label) => rename(slot, label)}
-                ariaLabel={`Rename time ${slot.label}`}
+                ariaLabel={t("Rename time {label}", { label: slot.label })}
                 maxLength={60}
                 required
               />
               <button
                 type="button"
                 className="w-icon-btn"
-                aria-label={`Remove time ${slot.label}`}
+                aria-label={t("Remove time {label}", { label: slot.label })}
                 onClick={() => set(`removed:${slot.id}`, true)}
               >
                 <Trash2 size={15} aria-hidden="true" />
@@ -220,7 +226,7 @@ export function Availability({
             <thead>
               <tr>
                 <th className="av-corner" scope="col">
-                  <span className="av-sr">Member</span>
+                  <span className="av-sr">{t("Member")}</span>
                 </th>
                 {slots.map((slot, index) => (
                   <th
@@ -244,7 +250,7 @@ export function Availability({
                       <span className="av-name-inner" title={person.name}>
                         <Avatar size={20} member={person} />
                         <span className={`av-name-text${person.present ? "" : " w-muted"}`}>
-                          {mine ? "You" : person.name}
+                          {mine ? t("You") : person.name}
                         </span>
                       </span>
                     </th>
@@ -257,7 +263,7 @@ export function Availability({
                             <button
                               type="button"
                               className={className}
-                              aria-label={`${slot.label}: ${answer ? ANSWER_WORD[answer] : "no answer"}`}
+                              aria-label={`${slot.label}: ${answer ? t(ANSWER_WORD[answer]) : t("no answer")}`}
                               onClick={() => cycle(slot)}
                             >
                               <AnswerMark answer={answer} />
@@ -266,7 +272,7 @@ export function Availability({
                             <span
                               className={className}
                               role="img"
-                              aria-label={`${person.name}, ${slot.label}: ${answer ? ANSWER_WORD[answer] : "no answer"}`}
+                              aria-label={`${person.name}, ${slot.label}: ${answer ? t(ANSWER_WORD[answer]) : t("no answer")}`}
                             >
                               <AnswerMark answer={answer} />
                             </span>
@@ -281,7 +287,7 @@ export function Availability({
             <tfoot>
               <tr>
                 <th scope="row" className="av-name">
-                  <span className="w-small w-muted">Can make it</span>
+                  <span className="w-small w-muted">{t("Can make it")}</span>
                 </th>
                 {slots.map((slot, index) => {
                   const total = totals[index] ?? { yes: 0, maybe: 0, no: 0 };
@@ -289,7 +295,12 @@ export function Availability({
                     <td
                       key={slot.id}
                       className={isBest[index] ? "av-total is-best" : "av-total"}
-                      aria-label={`${slot.label}: ${total.yes} yes, ${total.maybe} maybe, ${total.no} no`}
+                      aria-label={t("{label}: {yes} yes, {maybe} maybe, {no} no", {
+                        label: slot.label,
+                        yes: total.yes,
+                        maybe: total.maybe,
+                        no: total.no,
+                      })}
                     >
                       <span className="w-num w-strong">{total.yes}</span>
                       {total.maybe > 0 ? (
@@ -310,8 +321,8 @@ export function Availability({
             className="w-input"
             value={draft}
             maxLength={60}
-            placeholder="Add a time, e.g. Sun 22 Nov, lunch"
-            aria-label="Add a time"
+            placeholder={t("Add a time, e.g. Sun 22 Nov, lunch")}
+            aria-label={t("Add a time")}
             onChange={(event) => setDraft(event.target.value)}
             onKeyDown={(event) => {
               if (event.key === "Enter") {
@@ -321,14 +332,16 @@ export function Availability({
             }}
           />
           <button type="button" className="w-btn" onClick={addSlot} disabled={!draft.trim()}>
-            <Plus size={15} aria-hidden="true" /> Add
+            <Plus size={15} aria-hidden="true" /> {t("Add")}
           </button>
         </div>
       ) : null}
 
       <div className="w-row-between av-foot">
         <span className="w-small w-muted">
-          {answered} of {presentCount} here {answered === 1 ? "has" : "have"} answered
+          {answered === 1
+            ? t("{n} of {total} here has answered", { n: answered, total: presentCount })
+            : t("{n} of {total} here have answered", { n: answered, total: presentCount })}
         </span>
         {config.allowAdd && slots.length > 0 ? (
           <button
@@ -338,7 +351,7 @@ export function Availability({
             onClick={() => setEditing(!editing)}
           >
             {editing ? (
-              "Done"
+              t("Done")
             ) : (
               <>
                 <Pencil size={13} aria-hidden="true" /> Edit times

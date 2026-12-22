@@ -3,6 +3,7 @@ import { type ChangeEvent, useId, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Spinner } from "../../components/Spinner";
 import { importSpace, openExample } from "../../lib/api";
+import { t } from "../../lib/i18n";
 import { identityRef, setSpaceToken } from "../../lib/storage";
 import { readSpaceFile } from "../../lib/transfer";
 
@@ -24,7 +25,7 @@ export function Examples({ examples }: { examples: ExampleInfo[] }) {
       if (space.token) setSpaceToken(space.id, space.token);
       navigate(`/s/${space.id}`);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Could not open that example.");
+      setError(cause instanceof Error ? cause.message : t("Could not open that example."));
       setBusyId(null);
     }
   };
@@ -32,7 +33,7 @@ export function Examples({ examples }: { examples: ExampleInfo[] }) {
   return (
     <section className="examples" aria-labelledby={headingId}>
       <h2 id={headingId} className="examples-heading">
-        Or open an example
+        {t("Or open an example")}
       </h2>
       <ul className="examples-list">
         {examples.map((example) => {
@@ -47,10 +48,10 @@ export function Examples({ examples }: { examples: ExampleInfo[] }) {
                 aria-busy={busy || undefined}
               >
                 <span className="example-title">
-                  {example.title}
+                  {t(example.title)}
                   {busy ? <Spinner size={13} /> : null}
                 </span>
-                <span className="example-text">{example.description}</span>
+                <span className="example-text">{t(example.description)}</span>
               </button>
             </li>
           );
@@ -86,7 +87,7 @@ export function ImportSpace() {
       if (space.token) setSpaceToken(space.id, space.token);
       navigate(`/s/${space.id}`);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Could not import that file.");
+      setError(cause instanceof Error ? cause.message : t("Could not import that file."));
       setBusy(false);
     }
   };
@@ -94,7 +95,7 @@ export function ImportSpace() {
   return (
     <div className="import">
       <label className="sr-only" htmlFor={inputId}>
-        Sofa space file
+        {t("Sofa space file")}
       </label>
       <input
         id={inputId}
@@ -112,7 +113,7 @@ export function ImportSpace() {
         disabled={busy}
       >
         {busy ? <Spinner size={13} /> : null}
-        <span>{busy ? "Importing" : "Import a space"}</span>
+        <span>{busy ? t("Importing") : t("Import a space")}</span>
       </button>
       {error ? (
         <p className="start-error" role="alert">

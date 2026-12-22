@@ -33,6 +33,7 @@ import { Avatar, InlineEdit, newKeyId } from "./shared";
 import type { WidgetProps } from "./types";
 import "./common.css";
 import "./itinerary.css";
+import { locale, t } from "../lib/i18n";
 
 export function Itinerary({ config, data, set, del, me, members }: WidgetProps<ItineraryConfig>) {
   const days = useMemo(() => resolveItinerary(config, data), [config, data]);
@@ -64,7 +65,7 @@ export function Itinerary({ config, data, set, del, me, members }: WidgetProps<I
   function addDay() {
     const added = days.filter((day) => !day.fromConfig);
     set(`day:${newKeyId()}`, {
-      label: `Day ${days.length + 1}`,
+      label: t("Day {length}", { length: days.length + 1 }),
       date: "",
       order: orderAfter(added),
     });
@@ -85,9 +86,9 @@ export function Itinerary({ config, data, set, del, me, members }: WidgetProps<I
 
   return (
     <div className="w-root it-root">
-      {days.length === 0 && <div className="w-empty w-small">No days yet.</div>}
+      {days.length === 0 && <div className="w-empty w-small">{t("No days yet.")}</div>}
       {days.map((day) => {
-        const dateText = formatDayDate(day.date);
+        const dateText = formatDayDate(day.date, locale() ?? "en");
         const done = day.stops.filter((stop) => stop.done).length;
         return (
           <section key={day.id} className="it-day" aria-label={day.label}>
@@ -100,7 +101,7 @@ export function Itinerary({ config, data, set, del, me, members }: WidgetProps<I
                   onCommit={(label) =>
                     label ? writeDay(day, { label: label.slice(0, 40) }) : setEditKey(editKey + 1)
                   }
-                  ariaLabel={`Name of ${day.label}`}
+                  ariaLabel={t("Name of {label}", { label: day.label })}
                   maxLength={40}
                 />
               </div>
@@ -113,7 +114,7 @@ export function Itinerary({ config, data, set, del, me, members }: WidgetProps<I
               <button
                 type="button"
                 className="w-icon-btn"
-                aria-label={`Options for ${day.label}`}
+                aria-label={t("Options for {label}", { label: day.label })}
                 aria-expanded={openDay === day.id}
                 onClick={() => setOpenDay(openDay === day.id ? null : day.id)}
               >
@@ -129,7 +130,7 @@ export function Itinerary({ config, data, set, del, me, members }: WidgetProps<I
             )}
 
             {day.stops.length === 0 ? (
-              <div className="w-small w-muted it-none">Nothing planned yet.</div>
+              <div className="w-small w-muted it-none">{t("Nothing planned yet.")}</div>
             ) : (
               <ol className="it-stops">
                 {day.stops.map((stop) => {
@@ -144,8 +145,8 @@ export function Itinerary({ config, data, set, del, me, members }: WidgetProps<I
                           type="button"
                           className="it-dot"
                           aria-pressed={stop.done}
-                          aria-label={`${stop.title}: done`}
-                          title={stop.done ? "Mark as not done" : "Mark as done"}
+                          aria-label={t("{title}: done", { title: stop.title })}
+                          title={stop.done ? t("Mark as not done") : t("Mark as done")}
                           onClick={() =>
                             stop.done ? del(`done:${stop.id}`) : set(`done:${stop.id}`, true)
                           }
@@ -159,8 +160,8 @@ export function Itinerary({ config, data, set, del, me, members }: WidgetProps<I
                             type="button"
                             className="w-grow it-title"
                             aria-expanded={open}
-                            aria-label={`Details of ${stop.title}`}
-                            title={open ? "Close" : "Edit details"}
+                            aria-label={t("Details of {title}", { title: stop.title })}
+                            title={open ? t("Close") : t("Edit details")}
                             onClick={() => setOpenStop(open ? null : stop.id)}
                           >
                             <span className="it-title-text">{stop.title}</span>
@@ -174,8 +175,8 @@ export function Itinerary({ config, data, set, del, me, members }: WidgetProps<I
                             type="button"
                             className={`w-icon-btn it-join${mine ? " is-on" : ""}`}
                             aria-pressed={mine}
-                            aria-label={`I'm in: ${stop.title}`}
-                            title={mine ? "I'm in (tap to leave)" : "I'm in"}
+                            aria-label={t("I'm in: {title}", { title: stop.title })}
+                            title={mine ? t("I'm in (tap to leave)") : t("I'm in")}
                             onClick={() =>
                               mine
                                 ? del(`going:${stop.id}:${me.id}`)
@@ -198,7 +199,7 @@ export function Itinerary({ config, data, set, del, me, members }: WidgetProps<I
                             {stop.booked && (
                               <span className="w-chip w-chip-accent">
                                 <Ticket size={11} aria-hidden="true" />
-                                Booked
+                                {t("Booked")}
                               </span>
                             )}
                             {stop.place && (
@@ -219,7 +220,10 @@ export function Itinerary({ config, data, set, del, me, members }: WidgetProps<I
                               </a>
                             )}
                             {stop.going.length > 0 && (
-                              <ul className="it-going" aria-label={`${stop.going.length} joining`}>
+                              <ul
+                                className="it-going"
+                                aria-label={t("{length} joining", { length: stop.going.length })}
+                              >
                                 {stop.going.slice(0, 6).map((goer) => {
                                   const member = members.find((m) => m.id === goer.id);
                                   return (
@@ -271,7 +275,7 @@ export function Itinerary({ config, data, set, del, me, members }: WidgetProps<I
       {allowAdd && (
         <button type="button" className="w-btn it-add-day" onClick={addDay}>
           <CalendarPlus size={15} aria-hidden="true" />
-          Add a day
+          {t("Add a day")}
         </button>
       )}
     </div>
@@ -292,7 +296,7 @@ function DayOptions({
   return (
     <div className="it-panel">
       <label className="it-field">
-        <span className="w-small w-muted">Date</span>
+        <span className="w-small w-muted">{t("Date")}</span>
         <input
           type="date"
           className="w-input"
@@ -306,7 +310,11 @@ function DayOptions({
         onClick={() => (confirm || count === 0 ? onRemove() : setConfirm(true))}
       >
         <Trash2 size={14} aria-hidden="true" />
-        {confirm ? `Remove with ${count} ${count === 1 ? "stop" : "stops"}?` : "Remove day"}
+        {confirm
+          ? count === 1
+            ? t("Remove with 1 stop?")
+            : t("Remove with {count} stops?", { count })
+          : t("Remove day")}
       </button>
     </div>
   );
@@ -334,24 +342,24 @@ function StopEditor({
   const up = moveOrder(day.stops, stop.id, -1);
   const down = moveOrder(day.stops, stop.id, 1);
   const hint = stop.time
-    ? "Stops with a time are ordered by time"
-    : "Stops without a time can be reordered";
+    ? t("Stops with a time are ordered by time")
+    : t("Stops without a time can be reordered");
   return (
     <div className="it-panel it-editor">
       <div className="it-field">
-        <span className="w-small w-muted">Title</span>
+        <span className="w-small w-muted">{t("Title")}</span>
         <InlineEdit
           key={editKey}
           className="it-boxed"
           value={stop.title}
           onCommit={(title) => (title ? onPatch({ title: title.slice(0, 80) }) : onEmptyTitle())}
-          ariaLabel="Title"
+          ariaLabel={t("Title")}
           maxLength={80}
         />
       </div>
       <div className="it-editor-grid">
         <label className="it-field it-field-time">
-          <span className="w-small w-muted">Time</span>
+          <span className="w-small w-muted">{t("Time")}</span>
           <input
             type="time"
             className="w-input w-num"
@@ -363,7 +371,7 @@ function StopEditor({
           />
         </label>
         <label className="it-field">
-          <span className="w-small w-muted">Day</span>
+          <span className="w-small w-muted">{t("Day")}</span>
           <select
             className="w-input"
             value={stop.dayId}
@@ -383,39 +391,39 @@ function StopEditor({
         </label>
       </div>
       <div className="it-field">
-        <span className="w-small w-muted">Place</span>
+        <span className="w-small w-muted">{t("Place")}</span>
         <InlineEdit
           className="it-boxed"
           value={stop.place}
           onCommit={(place) => onPatch({ place: place.slice(0, 80) })}
-          placeholder="Where"
-          ariaLabel="Place"
+          placeholder={t("Where")}
+          ariaLabel={t("Place")}
           maxLength={80}
         />
       </div>
       <div className="it-field">
-        <span className="w-small w-muted">Note</span>
+        <span className="w-small w-muted">{t("Note")}</span>
         <InlineEdit
           className="it-boxed"
           value={stop.note}
           onCommit={(note) => onPatch({ note: note.slice(0, 300) })}
-          placeholder="Anything to remember"
-          ariaLabel="Note"
+          placeholder={t("Anything to remember")}
+          ariaLabel={t("Note")}
           maxLength={300}
         />
       </div>
       <div className="it-field">
-        <span className="w-small w-muted">Link</span>
+        <span className="w-small w-muted">{t("Link")}</span>
         <InlineEdit
           className="it-boxed"
           value={stop.link}
           onCommit={(link) => onPatch({ link: link.slice(0, 500) })}
           placeholder="https://"
-          ariaLabel="Link"
+          ariaLabel={t("Link")}
           maxLength={500}
         />
         {stop.link && !safeLink(stop.link) && (
-          <span className="w-small it-warn">Only http and https links are shown.</span>
+          <span className="w-small it-warn">{t("Only http and https links are shown.")}</span>
         )}
       </div>
       <div className="it-editor-actions">
@@ -426,13 +434,13 @@ function StopEditor({
           onClick={onBooked}
         >
           <Ticket size={14} aria-hidden="true" />
-          Booked
+          {t("Booked")}
         </button>
         <button
           type="button"
           className="w-icon-btn"
-          aria-label="Move up"
-          title={up === null ? hint : "Move up"}
+          aria-label={t("Move up")}
+          title={up === null ? hint : t("Move up")}
           disabled={up === null}
           onClick={() => up !== null && onPatch({ order: up })}
         >
@@ -441,8 +449,8 @@ function StopEditor({
         <button
           type="button"
           className="w-icon-btn"
-          aria-label="Move down"
-          title={down === null ? hint : "Move down"}
+          aria-label={t("Move down")}
+          title={down === null ? hint : t("Move down")}
           disabled={down === null}
           onClick={() => down !== null && onPatch({ order: down })}
         >
@@ -451,7 +459,7 @@ function StopEditor({
         <span className="w-grow" />
         <button type="button" className="w-btn w-btn-ghost it-danger" onClick={onRemove}>
           <Trash2 size={14} aria-hidden="true" />
-          Remove
+          {t("Remove")}
         </button>
       </div>
     </div>
@@ -482,21 +490,21 @@ function AddStop({
         className="w-input w-num it-add-time"
         value={time}
         onChange={(event) => setTime(event.target.value)}
-        aria-label={`Time of the new stop on ${day.label}`}
+        aria-label={t("Time of the new stop on {label}", { label: day.label })}
       />
       <input
         className="w-input"
         value={title}
         onChange={(event) => setTitle(event.target.value)}
-        placeholder="Add a stop"
-        aria-label={`New stop on ${day.label}`}
+        placeholder={t("Add a stop")}
+        aria-label={t("New stop on {label}", { label: day.label })}
         maxLength={80}
       />
       <button
         type="submit"
         className="w-btn it-add-btn"
         disabled={!title.trim()}
-        aria-label={`Add stop to ${day.label}`}
+        aria-label={t("Add stop to {label}", { label: day.label })}
       >
         <Plus size={15} aria-hidden="true" />
       </button>

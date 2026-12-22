@@ -75,6 +75,7 @@ describe("Conversation", () => {
     expect(JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body))).toEqual({
       prompt: "a poll",
       user: { id: "u1", name: "Deniz" },
+      lang: "en",
     });
   });
 

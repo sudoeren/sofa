@@ -13,6 +13,13 @@ import { InlineEdit } from "./shared";
 import type { WidgetProps } from "./types";
 import "./common.css";
 import "./bracket.css";
+import { t } from "../lib/i18n";
+
+function roundLabel(round: number, totalRounds: number): string {
+  const name = roundName(round, totalRounds);
+  const size = /^Round of (\d+)$/.exec(name)?.[1];
+  return size ? t("Round of {size}", { size }) : t(name);
+}
 
 export function Bracket({ config, data, set, del }: WidgetProps<BracketConfig>) {
   const participants = Array.isArray(config.participants) ? config.participants : [];
@@ -64,7 +71,7 @@ export function Bracket({ config, data, set, del }: WidgetProps<BracketConfig>) 
   if (view.participants.length < 2) {
     return (
       <div className="w-root bk-root">
-        <div className="w-empty w-small">A bracket needs at least two participants.</div>
+        <div className="w-empty w-small">{t("A bracket needs at least two participants.")}</div>
       </div>
     );
   }
@@ -78,9 +85,9 @@ export function Bracket({ config, data, set, del }: WidgetProps<BracketConfig>) 
       <div className="bk-head">
         <div className="w-grow bk-head-text">
           {config.title ? <span className="bk-title">{config.title}</span> : null}
-          <span className="w-chip">{view.participants.length} players</span>
+          <span className="w-chip">{t("{n} players", { n: view.participants.length })}</span>
           {typeof config.bestOf === "number" && (
-            <span className="w-chip">Best of {config.bestOf}</span>
+            <span className="w-chip">{t("Best of {n}", { n: config.bestOf })}</span>
           )}
         </div>
         <button
@@ -90,7 +97,7 @@ export function Bracket({ config, data, set, del }: WidgetProps<BracketConfig>) 
           onClick={() => setRenaming(!renaming)}
         >
           <Pencil size={13} aria-hidden="true" />
-          Names
+          {t("Names")}
         </button>
       </div>
 
@@ -105,7 +112,7 @@ export function Bracket({ config, data, set, del }: WidgetProps<BracketConfig>) 
                 onCommit={(name) =>
                   name ? set(`name:${p.id}`, name.slice(0, 40)) : setRenameKey(renameKey + 1)
                 }
-                ariaLabel={`Name of seed ${p.seed}`}
+                ariaLabel={t("Name of seed {seed}", { seed: p.seed })}
                 maxLength={40}
               />
             </li>
@@ -116,7 +123,7 @@ export function Bracket({ config, data, set, del }: WidgetProps<BracketConfig>) 
       <div className="bk-scroll">
         <div className="bk-grid">
           {view.rounds.map((round, roundIndex) => {
-            const name = roundName(roundIndex + 1, totalRounds);
+            const name = roundLabel(roundIndex + 1, totalRounds);
             const previous = roundIndex > 0 ? view.rounds[roundIndex - 1] : undefined;
             return (
               <div
@@ -138,7 +145,9 @@ export function Bracket({ config, data, set, del }: WidgetProps<BracketConfig>) 
                         {!match.bye &&
                           card(
                             match,
-                            round.length === 1 ? name : `${name} match ${match.index + 1}`,
+                            round.length === 1
+                              ? name
+                              : t("{name} match {index}", { name, index: match.index + 1 }),
                           )}
                       </div>
                     );
@@ -148,13 +157,13 @@ export function Bracket({ config, data, set, del }: WidgetProps<BracketConfig>) 
             );
           })}
           <div className="bk-round bk-champ-col">
-            <div className="bk-round-name">Champion</div>
+            <div className="bk-round-name">{t("Champion")}</div>
             <div className="bk-cells">
               <div className="bk-cell is-fed">
                 <div className={`bk-champ${champion ? " is-set" : ""}`} aria-live="polite">
                   <Trophy size={20} aria-hidden="true" />
                   <span className="bk-champ-name">
-                    {champion ? champion.name : "To be decided"}
+                    {champion ? champion.name : t("To be decided")}
                   </span>
                 </div>
               </div>
@@ -165,8 +174,8 @@ export function Bracket({ config, data, set, del }: WidgetProps<BracketConfig>) 
 
       {view.third && (
         <div className="bk-third">
-          <div className="bk-round-name">Third place</div>
-          {card(view.third, "Third place")}
+          <div className="bk-round-name">{t("Third place")}</div>
+          {card(view.third, t("Third place"))}
         </div>
       )}
     </div>
@@ -203,9 +212,13 @@ function MatchCard({
                 className="bk-pick"
                 disabled={!match.ready}
                 aria-pressed={won}
-                aria-label={`${participant.name} wins, ${label}`}
+                aria-label={t("{name} wins, {label}", { name: participant.name, label })}
                 title={
-                  match.ready ? (won ? "Winner (tap to undo)" : "Tap to mark as winner") : undefined
+                  match.ready
+                    ? won
+                      ? t("Winner (tap to undo)")
+                      : t("Tap to mark as winner")
+                    : undefined
                 }
                 onClick={() => onPick(match, side)}
               >
@@ -217,13 +230,13 @@ function MatchCard({
             ) : (
               <span className="bk-pick bk-tbd">
                 <span className="bk-seed" aria-hidden="true" />
-                <span className="bk-name">TBD</span>
+                <span className="bk-name">{t("TBD")}</span>
               </span>
             )}
             <ScoreInput
               value={value}
               disabled={!match.ready}
-              label={`Score of ${participant?.name ?? "TBD"}, ${label}`}
+              label={t("Score of {name}, {label}", { name: participant?.name ?? "TBD", label })}
               onCommit={(next) => onScore(match, side, next)}
             />
           </div>

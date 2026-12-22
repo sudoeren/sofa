@@ -5,6 +5,7 @@ import {
   spaceExportSchema,
 } from "@sofa/shared";
 import { exportSpace } from "./api";
+import { t } from "./i18n";
 
 /** Export files are JSON with the whole document in base64; anything far larger is not ours. */
 const MAX_FILE_BYTES = 30 * 1024 * 1024;
@@ -38,22 +39,28 @@ export async function downloadSpace(spaceId: string, title: string): Promise<voi
 
 /** Read and check a picked .sofa.json file. Throws an Error with a message for the member. */
 export async function readSpaceFile(file: File): Promise<SpaceExport> {
-  if (file.size > MAX_FILE_BYTES) throw new Error("That file is too large to be a Sofa space.");
+  if (file.size > MAX_FILE_BYTES) throw new Error(t("That file is too large to be a Sofa space."));
   let parsed: unknown;
   try {
     parsed = JSON.parse(await file.text());
   } catch {
-    throw new Error("That file is not a Sofa space. Pick a .sofa.json file downloaded from Sofa.");
+    throw new Error(
+      t("That file is not a Sofa space. Pick a .sofa.json file downloaded from Sofa."),
+    );
   }
   const format = (parsed as { format?: unknown } | null)?.format;
   if (format !== SPACE_EXPORT_FORMAT) {
-    throw new Error("That file is not a Sofa space. Pick a .sofa.json file downloaded from Sofa.");
+    throw new Error(
+      t("That file is not a Sofa space. Pick a .sofa.json file downloaded from Sofa."),
+    );
   }
   const version = (parsed as { version?: unknown }).version;
   if (version !== SPACE_EXPORT_VERSION) {
-    throw new Error("That file was made by a different version of Sofa and cannot be opened here.");
+    throw new Error(
+      t("That file was made by a different version of Sofa and cannot be opened here."),
+    );
   }
   const result = spaceExportSchema.safeParse(parsed);
-  if (!result.success) throw new Error("That file is damaged or incomplete.");
+  if (!result.success) throw new Error(t("That file is damaged or incomplete."));
   return result.data;
 }

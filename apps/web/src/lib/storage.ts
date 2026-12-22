@@ -1,11 +1,20 @@
-import { colorFor, isSpaceId, type MemberInfo, type UserAi, type UserRef } from "@sofa/shared";
+import {
+  colorFor,
+  isSpaceId,
+  type Lang,
+  type MemberInfo,
+  type UserAi,
+  type UserRef,
+} from "@sofa/shared";
 import { nanoid } from "nanoid";
+import { t } from "./i18n";
 
 /** Everything the app keeps in this browser. All access is guarded: storage can be blocked. */
 
 const IDENTITY_KEY = "sofa:identity";
 const AI_KEY = "sofa:ai";
 const THEME_KEY = "sofa:theme";
+const LANGUAGE_KEY = "sofa:language";
 const tokenKey = (spaceId: string) => `sofa:token:${spaceId}`;
 
 export const NAME_MAX = 60;
@@ -55,7 +64,7 @@ export function loadIdentity(): MemberInfo | null {
 /** Save a display name, keeping the existing id when there is one. */
 export function saveIdentity(name: string): MemberInfo {
   const cleaned = cleanName(name);
-  if (!cleaned) throw new Error("Please enter a name.");
+  if (!cleaned) throw new Error(t("Please enter a name."));
   const existing = readJson(IDENTITY_KEY) as { id?: unknown } | null;
   const id = existing && typeof existing.id === "string" && existing.id ? existing.id : nanoid(16);
   write(IDENTITY_KEY, JSON.stringify({ id, name: cleaned }));
@@ -71,14 +80,12 @@ export function identityRef(): UserRef {
   if (known) return { id: known.id, name: known.name };
   const existing = readJson(IDENTITY_KEY) as { id?: unknown } | null;
   if (existing && typeof existing.id === "string" && existing.id) {
-    return { id: existing.id, name: GUEST_NAME };
+    return { id: existing.id, name: t("Guest") };
   }
   const id = nanoid(16);
   write(IDENTITY_KEY, JSON.stringify({ id }));
-  return { id, name: GUEST_NAME };
+  return { id, name: t("Guest") };
 }
-
-const GUEST_NAME = "Guest";
 
 /* tokens of locked spaces */
 
@@ -159,6 +166,19 @@ export function loadStoredTheme(): ThemePreference | null {
 
 export function saveTheme(theme: ThemePreference): void {
   write(THEME_KEY, theme);
+}
+
+/* language */
+
+export type LanguagePreference = Lang | "system";
+
+export function loadStoredLanguage(): LanguagePreference | null {
+  const value = read(LANGUAGE_KEY);
+  return value === "en" || value === "tr" || value === "system" ? value : null;
+}
+
+export function saveLanguage(language: LanguagePreference): void {
+  write(LANGUAGE_KEY, language);
 }
 
 /* spaces opened in this browser */

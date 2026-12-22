@@ -1,27 +1,37 @@
+import { lang, locale, t } from "./i18n";
+
 /** "just now", "5 min ago", "3 h ago", "yesterday", then a short date. */
 export function relativeTime(timestamp: number, now: number = Date.now()): string {
   const seconds = Math.max(0, Math.round((now - timestamp) / 1000));
-  if (seconds < 45) return "just now";
+  if (seconds < 45) return t("just now");
   const minutes = Math.round(seconds / 60);
-  if (minutes < 60) return `${minutes} min ago`;
+  if (minutes < 60) return t("{minutes} min ago", { minutes });
   const hours = Math.round(minutes / 60);
-  if (hours < 24) return `${hours} h ago`;
+  if (hours < 24) return t("{hours} h ago", { hours });
   const days = Math.round(hours / 24);
-  if (days === 1) return "yesterday";
-  if (days < 7) return `${days} days ago`;
+  if (days === 1) return t("yesterday");
+  if (days < 7) return t("{days} days ago", { days });
   const date = new Date(timestamp);
   const sameYear = date.getFullYear() === new Date(now).getFullYear();
-  return date.toLocaleDateString("en", {
+  return date.toLocaleDateString(locale() ?? "en", {
     month: "short",
     day: "numeric",
     year: sameYear ? undefined : "numeric",
   });
 }
 
+/** How long spaces are kept: "24 hours", "90 days". */
+export function duration(hours: number): string {
+  if (hours === 1) return t("1 hour");
+  if (hours < 48) return t("{hours} hours", { hours });
+  return t("{days} days", { days: Math.round(hours / 24) });
+}
+
 export function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  const megabytes = (bytes / (1024 * 1024)).toFixed(1);
+  return `${lang() === "tr" ? megabytes.replace(".", ",") : megabytes} MB`;
 }
 
 export function initials(name: string): string {

@@ -11,6 +11,7 @@ import {
 } from "react";
 import { Spinner } from "../components/Spinner";
 import { ApiError, generate } from "../lib/api";
+import { rich, t } from "../lib/i18n";
 
 export type PromptTarget = { id: string; title: string };
 
@@ -36,14 +37,16 @@ type Props = {
 function errorText(cause: unknown): string {
   if (cause instanceof ApiError) {
     if (cause.status === 429) {
-      return "Too many requests right now. Wait a moment, then send it again.";
+      return t("Too many requests right now. Wait a moment, then send it again.");
     }
     if (cause.status === 0) {
-      return "Could not reach the server. Your request was not sent; check the connection and try again.";
+      return t(
+        "Could not reach the server. Your request was not sent; check the connection and try again.",
+      );
     }
     return cause.message;
   }
-  return "Something went wrong. Your request was not sent.";
+  return t("Something went wrong. Your request was not sent.");
 }
 
 export function PromptBar({
@@ -124,7 +127,7 @@ export function PromptBar({
           <button
             type="button"
             className="icon-btn icon-btn-sm"
-            aria-label="Dismiss error"
+            aria-label={t("Dismiss error")}
             onClick={() => setError("")}
           >
             <X size={14} aria-hidden="true" />
@@ -137,12 +140,14 @@ export function PromptBar({
           <div className="prompt-chip">
             <PencilLine size={14} aria-hidden="true" />
             <span className="prompt-chip-text">
-              Changing: <strong>{target.title || "Untitled tool"}</strong>
+              {rich("Changing: {tool}", {
+                tool: <strong>{target.title || t("Untitled tool")}</strong>,
+              })}
             </span>
             <button
               type="button"
               className="icon-btn icon-btn-sm"
-              aria-label="Stop changing this tool"
+              aria-label={t("Stop changing this tool")}
               onClick={onClearTarget}
             >
               <X size={14} aria-hidden="true" />
@@ -151,7 +156,7 @@ export function PromptBar({
         ) : null}
         <div className="prompt-row">
           <label className="sr-only" htmlFor={inputId}>
-            {target ? "Describe the change" : "Ask for a tool"}
+            {target ? t("Describe the change") : t("Ask for a tool")}
           </label>
           <textarea
             id={inputId}
@@ -162,7 +167,7 @@ export function PromptBar({
             onChange={(event) => onChange(event.target.value)}
             onKeyDown={onKeyDown}
             placeholder={
-              target ? "Describe what should change" : "Ask for a poll, a plan, a bracket"
+              target ? t("Describe what should change") : t("Ask for a poll, a plan, a bracket")
             }
             maxLength={LIMITS.promptLength}
             disabled={busy}
@@ -174,7 +179,7 @@ export function PromptBar({
             type="submit"
             className="prompt-send"
             disabled={!canSend}
-            aria-label={busy ? "Sending" : "Send"}
+            aria-label={busy ? t("Sending") : t("Send")}
           >
             {busy ? <Spinner size={18} /> : <ArrowUp size={18} aria-hidden="true" />}
           </button>
@@ -184,20 +189,25 @@ export function PromptBar({
         <p className="prompt-note">
           <Info size={14} aria-hidden="true" />
           <span>
-            No AI key is set up, so a request is matched to the closest starter tool. Add your own
-            key in{" "}
-            <button type="button" className="link-btn" onClick={onOpenSettings}>
-              Settings
-            </button>{" "}
-            or pick from the{" "}
-            <button type="button" className="link-btn" onClick={onOpenGallery}>
-              starter gallery
-            </button>
-            .
+            {rich(
+              "No AI key is set up, so a request is matched to the closest starter tool. Add your own key in {settings} or pick from the {gallery}.",
+              {
+                settings: (
+                  <button type="button" className="link-btn" onClick={onOpenSettings}>
+                    {t("Settings")}
+                  </button>
+                ),
+                gallery: (
+                  <button type="button" className="link-btn" onClick={onOpenGallery}>
+                    {t("starter gallery")}
+                  </button>
+                ),
+              },
+            )}
           </span>
         </p>
       ) : (
-        <p className="prompt-hint">Enter to send, Shift + Enter for a new line</p>
+        <p className="prompt-hint">{t("Enter to send, Shift + Enter for a new line")}</p>
       )}
     </div>
   );

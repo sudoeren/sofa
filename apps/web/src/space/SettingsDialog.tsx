@@ -5,6 +5,7 @@ import { Avatar } from "../components/Avatar";
 import { Credit } from "../components/Credit";
 import { Dialog } from "../components/Dialog";
 import { Spinner } from "../components/Spinner";
+import { msg, t } from "../lib/i18n";
 import {
   cleanName,
   clearAiSettings,
@@ -25,9 +26,9 @@ type Props = {
 };
 
 const MODEL_HINT: Record<UserAi["provider"], string> = {
-  anthropic: "Leave empty for the server default",
-  openai: "Leave empty for the server default",
-  openrouter: "For example anthropic/claude-haiku-5.5; empty for the default",
+  anthropic: msg("Leave empty for the server default"),
+  openai: msg("Leave empty for the server default"),
+  openrouter: msg("For example anthropic/claude-haiku-5.5; empty for the default"),
 };
 
 const PROVIDER_LABELS: Record<UserAi["provider"], string> = {
@@ -70,21 +71,21 @@ export function SettingsDialog({
     const cleaned = cleanName(name);
     if (!cleaned || cleaned === me.name) return;
     onRename(cleaned);
-    setNotice("Name updated.");
+    setNotice(t("Name updated."));
   };
 
   const saveKey = (event: FormEvent) => {
     event.preventDefault();
     const key = apiKey.trim();
     if (key.length < 8) {
-      setError("That key looks too short.");
+      setError(t("That key looks too short."));
       setNotice("");
       return;
     }
     saveAiSettings({ provider, apiKey: key, ...(model.trim() ? { model: model.trim() } : {}) });
     setHasStored(true);
     setError("");
-    setNotice("Key saved in this browser.");
+    setNotice(t("Key saved in this browser."));
   };
 
   const clearKey = () => {
@@ -93,15 +94,15 @@ export function SettingsDialog({
     setModel("");
     setHasStored(false);
     setError("");
-    setNotice("Key removed from this browser.");
+    setNotice(t("Key removed from this browser."));
   };
 
   return (
-    <Dialog title="Settings" onClose={onClose}>
+    <Dialog title={t("Settings")} onClose={onClose}>
       <form className="settings-section" onSubmit={saveName}>
-        <h3 className="settings-heading">You</h3>
+        <h3 className="settings-heading">{t("You")}</h3>
         <label className="field-label" htmlFor={nameId}>
-          Display name
+          {t("Display name")}
         </label>
         <div className="settings-row">
           <Avatar member={{ name: name || me.name, color: me.color }} />
@@ -118,30 +119,35 @@ export function SettingsDialog({
             className="btn"
             disabled={!cleanName(name) || cleanName(name) === me.name}
           >
-            Save
+            {t("Save")}
           </button>
         </div>
       </form>
 
       <form className="settings-section" onSubmit={saveKey}>
-        <h3 className="settings-heading">Your AI key</h3>
+        <h3 className="settings-heading">{t("Your AI key")}</h3>
         <p className="settings-server">
           <Server size={15} aria-hidden="true" />
           <span>
             {config === null
-              ? "Checking whether this server has its own AI provider."
+              ? t("Checking whether this server has its own AI provider.")
               : config.aiEnabled
-                ? `This server has its own AI provider${
-                    config.provider
-                      ? ` (${config.provider}${config.model ? `, ${config.model}` : ""})`
-                      : ""
-                  }, so a key of your own is optional. If you save one, it is used for your requests instead.`
-                : "This server has no AI provider configured. Without a key, requests are matched to starter tools by keyword."}
+                ? t(
+                    "This server has its own AI provider{details}, so a key of your own is optional. If you save one, it is used for your requests instead.",
+                    {
+                      details: config.provider
+                        ? ` (${[config.provider, config.model].filter(Boolean).join(", ")})`
+                        : "",
+                    },
+                  )
+                : t(
+                    "This server has no AI provider configured. Without a key, requests are matched to starter tools by keyword.",
+                  )}
           </span>
         </p>
 
         <fieldset className="segmented">
-          <legend className="field-label">Provider</legend>
+          <legend className="field-label">{t("Provider")}</legend>
           <div className="segmented-options">
             {(["anthropic", "openai", "openrouter"] as const).map((option) => (
               <label key={option} className="segmented-option">
@@ -159,7 +165,7 @@ export function SettingsDialog({
         </fieldset>
 
         <label className="field-label" htmlFor={keyId}>
-          API key
+          {t("API key")}
         </label>
         <div className="input-with-action">
           <input
@@ -178,7 +184,7 @@ export function SettingsDialog({
           <button
             type="button"
             className="icon-btn"
-            aria-label={showKey ? "Hide key" : "Show key"}
+            aria-label={showKey ? t("Hide key") : t("Show key")}
             aria-pressed={showKey}
             onClick={() => setShowKey((value) => !value)}
           >
@@ -191,22 +197,23 @@ export function SettingsDialog({
         </div>
 
         <label className="field-label" htmlFor={modelId}>
-          Model <span className="field-optional">optional</span>
+          {t("Model")} <span className="field-optional">{t("optional")}</span>
         </label>
         <input
           id={modelId}
           className="input input-mono"
           value={model}
           onChange={(event) => setModel(event.target.value)}
-          placeholder={MODEL_HINT[provider]}
+          placeholder={t(MODEL_HINT[provider])}
           autoComplete="off"
           spellCheck={false}
           maxLength={100}
         />
 
         <p id={honestId} className="settings-honest">
-          The key is kept only in this browser. It is sent with each request to this Sofa server,
-          which uses it for that request and does not store it.
+          {t(
+            "The key is kept only in this browser. It is sent with each request to this Sofa server, which uses it for that request and does not store it.",
+          )}
         </p>
 
         {error ? (
@@ -222,20 +229,21 @@ export function SettingsDialog({
             onClick={clearKey}
             disabled={!hasStored}
           >
-            Clear key
+            {t("Clear key")}
           </button>
           <button type="submit" className="btn btn-primary" disabled={!apiKey.trim()}>
-            Save key
+            {t("Save key")}
           </button>
         </div>
       </form>
 
       {onDownload ? (
         <section className="settings-section">
-          <h3 className="settings-heading">This space</h3>
+          <h3 className="settings-heading">{t("This space")}</h3>
           <p className="settings-honest">
-            Download the tools, their data, notes and links as a .sofa.json file. Uploaded files are
-            not included. Import the file on any Sofa server to keep going there.
+            {t(
+              "Download the tools, their data, notes and links as a .sofa.json file. Uploaded files are not included. Import the file on any Sofa server to keep going there.",
+            )}
           </p>
           {downloadError ? (
             <p className="form-error" role="alert">
@@ -245,7 +253,7 @@ export function SettingsDialog({
           <div className="settings-actions settings-actions-start">
             <button type="button" className="btn" onClick={onDownload} disabled={downloadBusy}>
               {downloadBusy ? <Spinner /> : <Download size={15} aria-hidden="true" />}
-              <span>Download space</span>
+              <span>{t("Download space")}</span>
             </button>
           </div>
         </section>
@@ -254,7 +262,7 @@ export function SettingsDialog({
       <p className="settings-credit">
         <Credit /> ·{" "}
         <a href="https://github.com/sudoeren/sofa" target="_blank" rel="noreferrer">
-          Source on GitHub
+          {t("Source on GitHub")}
         </a>
       </p>
 

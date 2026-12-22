@@ -2,6 +2,7 @@ import { X } from "lucide-react";
 import { useId, useState } from "react";
 import { Link } from "react-router-dom";
 import { relativeTime } from "../../lib/format";
+import { t } from "../../lib/i18n";
 import { forgetSpace, loadRecentSpaces } from "../../lib/storage";
 
 /** Spaces opened in this browser. Without accounts, a lost link would be a lost space. */
@@ -13,7 +14,7 @@ export function RecentSpaces() {
   return (
     <section className="examples" aria-labelledby={headingId}>
       <h2 id={headingId} className="examples-heading">
-        Your recent spaces
+        {t("Your recent spaces")}
       </h2>
       <ul className="recent-list">
         {spaces.map((space) => (
@@ -25,8 +26,8 @@ export function RecentSpaces() {
             <button
               type="button"
               className="icon-btn icon-btn-sm"
-              aria-label={`Remove ${space.title} from this list`}
-              title="Remove from this list"
+              aria-label={t("Remove {title} from this list", { title: space.title })}
+              title={t("Remove from this list")}
               onClick={() => {
                 forgetSpace(space.id);
                 setSpaces(loadRecentSpaces());
@@ -37,7 +38,7 @@ export function RecentSpaces() {
           </li>
         ))}
       </ul>
-      <p className="recent-note">Kept in this browser only.</p>
+      <p className="recent-note">{t("Kept in this browser only.")}</p>
     </section>
   );
 }

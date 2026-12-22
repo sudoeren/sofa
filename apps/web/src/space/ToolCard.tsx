@@ -7,11 +7,11 @@ import {
   Ellipsis,
   GripVertical,
   Maximize2,
+  MessageSquareText,
   Minimize2,
   Trash2,
   TriangleAlert,
   Undo2,
-  WandSparkles,
 } from "lucide-react";
 import {
   Component,
@@ -25,6 +25,7 @@ import {
 import type * as Y from "yjs";
 import { InlineEdit } from "../components/InlineEdit";
 import { Menu, MenuItem } from "../components/Menu";
+import { rich, t, useLanguage } from "../lib/i18n";
 import {
   hasPreviousVersion,
   moveTool,
@@ -57,8 +58,9 @@ class ToolBoundary extends Component<
         <div className="tool-crash" role="alert">
           <TriangleAlert size={18} aria-hidden="true" />
           <p>
-            This tool ran into a problem and could not be shown. Ask the AI to change it, or delete
-            it.
+            {t(
+              "This tool ran into a problem and could not be shown. Ask the AI to change it, or delete it.",
+            )}
           </p>
         </div>
       );
@@ -110,6 +112,8 @@ export const ToolCard = memo(function ToolCard({
   onDragOver,
   onDrop,
 }: Props) {
+  // memoized, so it has to listen for a new language itself
+  useLanguage();
   const [confirming, setConfirming] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const cardRef = useRef<HTMLElement>(null);
@@ -135,7 +139,7 @@ export const ToolCard = memo(function ToolCard({
         dropTarget && "is-drop-target",
         menuOpen && "has-menu",
       )}
-      aria-label={tool.title || "Untitled tool"}
+      aria-label={tool.title || t("Untitled tool")}
       onDragOver={(event) => onDragOver(tool.id, event)}
       onDrop={(event) => onDrop(tool.id, event)}
     >
@@ -143,13 +147,15 @@ export const ToolCard = memo(function ToolCard({
         <div
           className="tool-confirm"
           role="alertdialog"
-          aria-label={`Delete ${tool.title || "this tool"}?`}
+          aria-label={t("Delete {title}?", { title: tool.title || t("this tool") })}
           onKeyDown={(event) => {
             if (event.key === "Escape") setConfirming(false);
           }}
         >
           <p>
-            Delete <strong>{tool.title || "this tool"}</strong> and everything in it?
+            {rich("Delete {tool} and everything in it?", {
+              tool: <strong>{tool.title || t("this tool")}</strong>,
+            })}
           </p>
           <div className="tool-confirm-actions">
             <button
@@ -158,14 +164,14 @@ export const ToolCard = memo(function ToolCard({
               className="btn btn-sm"
               onClick={() => setConfirming(false)}
             >
-              Keep
+              {t("Keep")}
             </button>
             <button
               type="button"
               className="btn btn-sm btn-danger"
               onClick={() => onDelete(tool.id)}
             >
-              Delete
+              {t("Delete")}
             </button>
           </div>
         </div>
@@ -174,7 +180,7 @@ export const ToolCard = memo(function ToolCard({
           <span
             className="tool-grip"
             draggable
-            title="Drag to reorder"
+            title={t("Drag to reorder")}
             aria-hidden="true"
             onDragStart={(event) => {
               if (cardRef.current) event.dataTransfer.setDragImage(cardRef.current, 24, 20);
@@ -186,27 +192,27 @@ export const ToolCard = memo(function ToolCard({
           </span>
           <InlineEdit
             className="tool-title"
-            label="Tool title"
+            label={t("Tool title")}
             value={tool.title}
-            placeholder="Untitled tool"
+            placeholder={t("Untitled tool")}
             maxLength={LIMITS.titleLength}
             onCommit={(title) => renameTool(doc, tool.id, title)}
           />
           <Menu
-            label={`Actions for ${tool.title || "tool"}`}
+            label={t("Actions for {title}", { title: tool.title || t("Untitled tool") })}
             icon={<Ellipsis size={18} aria-hidden="true" />}
             onOpenChange={setMenuOpen}
           >
             {(close) => (
               <>
                 <MenuItem
-                  icon={<WandSparkles size={16} />}
+                  icon={<MessageSquareText size={16} />}
                   onSelect={() => {
                     close(false);
                     onChangeWithAi(tool.id);
                   }}
                 >
-                  Change with AI
+                  {t("Change with AI")}
                 </MenuItem>
                 {hasPreviousVersion(doc, tool.id) ? (
                   <MenuItem
@@ -217,7 +223,7 @@ export const ToolCard = memo(function ToolCard({
                       undoToolChange(doc, tool.id);
                     }}
                   >
-                    Switch to previous version
+                    {t("Switch to previous version")}
                   </MenuItem>
                 ) : null}
                 <MenuItem
@@ -228,7 +234,7 @@ export const ToolCard = memo(function ToolCard({
                     onDuplicate(tool.id);
                   }}
                 >
-                  Duplicate
+                  {t("Duplicate")}
                 </MenuItem>
                 <MenuItem
                   icon={wide ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
@@ -237,7 +243,7 @@ export const ToolCard = memo(function ToolCard({
                     setToolSpan(doc, tool.id, wide ? 1 : 2);
                   }}
                 >
-                  {wide ? "Make narrower" : "Make wider"}
+                  {wide ? t("Make narrower") : t("Make wider")}
                 </MenuItem>
                 <MenuItem
                   icon={<ArrowLeft size={16} />}
@@ -247,7 +253,7 @@ export const ToolCard = memo(function ToolCard({
                     moveTool(doc, tool.id, -1);
                   }}
                 >
-                  Move earlier
+                  {t("Move earlier")}
                 </MenuItem>
                 <MenuItem
                   icon={<ArrowRight size={16} />}
@@ -257,7 +263,7 @@ export const ToolCard = memo(function ToolCard({
                     moveTool(doc, tool.id, 1);
                   }}
                 >
-                  Move later
+                  {t("Move later")}
                 </MenuItem>
                 <hr className="menu-sep" />
                 <MenuItem
@@ -268,7 +274,7 @@ export const ToolCard = memo(function ToolCard({
                     setConfirming(true);
                   }}
                 >
-                  Delete
+                  {t("Delete")}
                 </MenuItem>
               </>
             )}

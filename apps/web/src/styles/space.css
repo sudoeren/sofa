@@ -63,31 +63,6 @@
   font-size: 12px;
   color: var(--muted);
 }
-.status {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.status-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--muted);
-}
-.status-connected .status-dot {
-  background: var(--ok);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 22%, transparent);
-}
-.status-connecting .status-dot {
-  background: var(--accent);
-  animation: pulse 1.1s ease-in-out infinite;
-}
-.status-disconnected {
-  color: var(--danger);
-}
-.status-disconnected .status-dot {
-  background: var(--danger);
-}
 .space-locked {
   display: inline-flex;
   align-items: center;
@@ -365,10 +340,6 @@
   max-width: 880px;
   margin: 0 auto;
   padding: 4vh 0 24px;
-}
-.empty-mark {
-  display: inline-flex;
-  color: var(--text);
 }
 .empty-title {
   margin-top: 18px;
@@ -693,6 +664,11 @@
   animation: pulse 1.1s ease-in-out infinite;
 }
 .panel-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
   flex: none;
   padding: 10px 16px;
   border-top: 1px solid var(--border);
@@ -951,8 +927,11 @@
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  background: var(--accent-soft);
-  color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-text);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
 }
 .msg-main {
   flex: 1 1 auto;

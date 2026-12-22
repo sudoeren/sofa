@@ -1,5 +1,6 @@
 import { X } from "lucide-react";
 import { useEffect, useRef } from "react";
+import { t } from "../lib/i18n";
 
 type Props = {
   text: string;
@@ -40,7 +41,7 @@ export function Toast({ text, actionLabel, onAction, onClose, durationMs = 10_00
       <button
         type="button"
         className="icon-btn icon-btn-sm"
-        aria-label="Dismiss message"
+        aria-label={t("Dismiss message")}
         onClick={onClose}
       >
         <X size={14} aria-hidden="true" />

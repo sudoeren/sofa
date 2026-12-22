@@ -1,19 +1,22 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { Wordmark } from "../components/Brand";
-import { ThemeToggle } from "../components/ThemeToggle";
+import { Preferences } from "../components/Preferences";
+import { t } from "../lib/i18n";
 
 /** Centered single-card page used before a space is open (loading, unlock, name, errors). */
 export function Gate({ children }: { children: ReactNode }) {
   return (
     <div className="gate">
       <header className="gate-top">
-        <Link className="brand" to="/" aria-label="Sofa home">
+        <Link className="brand" to="/" aria-label={t("Sofa home")}>
           <Wordmark />
         </Link>
-        <ThemeToggle />
       </header>
       <main className="gate-main">{children}</main>
+      <footer className="gate-foot">
+        <Preferences />
+      </footer>
     </div>
   );
 }

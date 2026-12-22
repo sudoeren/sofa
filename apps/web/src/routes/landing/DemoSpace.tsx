@@ -3,14 +3,15 @@ import { ArrowUp, RotateCcw } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type * as Y from "yjs";
 import { Avatar } from "../../components/Avatar";
+import { msg, t, useLanguage } from "../../lib/i18n";
 import { useTheme } from "../../lib/theme";
 import { ToolView } from "../../runtime";
 import {
   addTool,
-  BEFORE_WE_FLY,
+  beforeWeFly,
   DEMO_ME,
   DEMO_MEMBERS,
-  LISBON_EXPENSES,
+  lisbonExpenses,
   newDemoDoc,
   patchToolRecord,
   setToolState,
@@ -18,7 +19,7 @@ import {
   widgetRecord,
 } from "./demo";
 
-const PROMPT = "Split the costs between the four of us, in euros";
+const PROMPT = msg("Split the costs between the four of us, in euros");
 
 type Phase = "idle" | "typing" | "building" | "done";
 
@@ -34,8 +35,8 @@ function seed(doc: Y.Doc, withExpenses: boolean): void {
     doc,
     widgetRecord("demo-todo", "checklist", {
       order: 2,
-      title: "Before we fly",
-      config: BEFORE_WE_FLY,
+      title: t("Before we fly"),
+      config: beforeWeFly(),
     }),
   );
   if (withExpenses) {
@@ -43,8 +44,8 @@ function seed(doc: Y.Doc, withExpenses: boolean): void {
       doc,
       widgetRecord("demo-costs", "expenses", {
         order: 3,
-        title: "Lisbon costs",
-        config: LISBON_EXPENSES,
+        title: t("Lisbon costs"),
+        config: lisbonExpenses(),
       }),
     );
   }
@@ -58,7 +59,7 @@ function useToolIds(doc: Y.Doc): string[] {
   };
   const key = useSyncExternalStore(subscribe, () =>
     listTools(doc)
-      .map((t) => t.id)
+      .map((tool) => tool.id)
       .join(","),
   );
   return key ? key.split(",") : [];
@@ -70,17 +71,19 @@ function useToolIds(doc: Y.Doc): string[] {
  */
 export function DemoSpace() {
   const { theme } = useTheme();
+  const { lang } = useLanguage();
+  const prompt = t(PROMPT);
   const [run, setRun] = useState(0);
   const reduced = useMemo(prefersReducedMotion, []);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a new run starts a fresh document
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new run or language starts a fresh document
   const doc = useMemo(() => {
     const d = newDemoDoc();
     seed(d, reduced);
     return d;
-  }, [run, reduced]);
+  }, [run, reduced, lang]);
   const ids = useToolIds(doc);
   const gridRef = useRef<HTMLDivElement>(null);
-  const [typed, setTyped] = useState(reduced ? PROMPT : "");
+  const [typed, setTyped] = useState(reduced ? prompt : "");
   const [phase, setPhase] = useState<Phase>(reduced ? "done" : "idle");
   const [present, setPresent] = useState(reduced ? DEMO_MEMBERS : DEMO_MEMBERS.slice(0, 2));
   // on phones the cards scroll sideways: bring the new tool into view when it arrives
@@ -116,10 +119,10 @@ export function DemoSpace() {
       }),
     );
     at(2600, () => setPhase("typing"));
-    for (let i = 1; i <= PROMPT.length; i++) {
-      at(2600 + i * 34, () => setTyped(PROMPT.slice(0, i)));
+    for (let i = 1; i <= prompt.length; i++) {
+      at(2600 + i * 34, () => setTyped(prompt.slice(0, i)));
     }
-    const sent = 2600 + PROMPT.length * 34 + 450;
+    const sent = 2600 + prompt.length * 34 + 450;
     at(sent, () => {
       setTyped("");
       setPhase("building");
@@ -127,25 +130,25 @@ export function DemoSpace() {
         doc,
         widgetRecord("demo-costs", "expenses", {
           order: 3,
-          title: "New tool",
+          title: t("New tool"),
           status: "generating",
-          config: LISBON_EXPENSES,
+          config: lisbonExpenses(),
         }),
       );
     });
     at(sent + 1700, () => {
-      patchToolRecord(doc, "demo-costs", { status: "ready", title: "Lisbon costs" });
+      patchToolRecord(doc, "demo-costs", { status: "ready", title: t("Lisbon costs") });
       setPhase("done");
     });
     at(sent + 2300, () => setPresent(DEMO_MEMBERS));
     at(sent + 3000, () => setToolState(doc, "demo-poll", `vote:${mert.id}`, vote(mert, ["meze"])));
     return () => {
-      for (const t of timers) window.clearTimeout(t);
+      for (const timer of timers) window.clearTimeout(timer);
     };
-  }, [doc, reduced]);
+  }, [doc, reduced, prompt]);
 
   return (
-    <section className="demo" aria-label="Interactive preview of a Sofa space">
+    <section className="demo" aria-label={t("Interactive preview of a Sofa space")}>
       <div className="demo-meta">
         <div className="demo-presence">
           <div className="demo-avatars">
@@ -157,12 +160,12 @@ export function DemoSpace() {
           </div>
           <span className="demo-live">
             <span className="demo-live-dot" />
-            {present.length} people here
+            {t("{count} people here", { count: present.length })}
           </span>
         </div>
         <button type="button" className="demo-replay" onClick={() => setRun((n) => n + 1)}>
           <RotateCcw size={13} aria-hidden="true" />
-          <span>Replay</span>
+          <span>{t("Replay")}</span>
         </button>
       </div>
       <div className="demo-grid" ref={gridRef}>
@@ -176,7 +179,9 @@ export function DemoSpace() {
             <span>{typed}</span>
           ) : (
             <span className="demo-placeholder">
-              {phase === "building" ? "Building a tool..." : "Ask for a poll, a plan, a bracket"}
+              {phase === "building"
+                ? t("Building a tool...")
+                : t("Ask for a poll, a plan, a bracket")}
             </span>
           )}
           <span className="demo-send" aria-hidden="true">

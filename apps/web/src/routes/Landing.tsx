@@ -5,11 +5,15 @@ import { useNavigate } from "react-router-dom";
 import { Wordmark } from "../components/Brand";
 import { Credit } from "../components/Credit";
 import { DemoNotice } from "../components/DemoNotice";
+import { Preferences } from "../components/Preferences";
 import { Spinner } from "../components/Spinner";
-import { ThemeToggle } from "../components/ThemeToggle";
 import { createSpace, getConfig } from "../lib/api";
+import { duration } from "../lib/format";
+import { msg, rich, t } from "../lib/i18n";
 import { setSpaceToken } from "../lib/storage";
 import { DemoSpace } from "./landing/DemoSpace";
+import { Download } from "./landing/Download";
+import { JoinByLink } from "./landing/JoinByLink";
 import { RecentSpaces } from "./landing/RecentSpaces";
 import { Showcase } from "./landing/Showcase";
 import { Examples, ImportSpace } from "./landing/StartOptions";
@@ -23,20 +27,20 @@ docker compose up -d`;
 
 const STEPS = [
   {
-    title: "Name a space",
-    text: "Send the link to your group. Nobody signs up.",
+    title: msg("Name a space"),
+    text: msg("Send the link to your group. Nobody signs up."),
   },
   {
-    title: "Add what you know",
-    text: "Notes, links, files. The AI reads them before it builds anything.",
+    title: msg("Add what you know"),
+    text: msg("Notes, links, files. The AI reads them before it builds anything."),
   },
   {
-    title: "Ask for anything",
-    text: "It appears for everyone at once. Ask again to change it: what people entered stays, and you can switch back.",
+    title: msg("Ask for anything"),
+    text: msg(
+      "It appears for everyone at once. Ask again to change it: what people entered stays, and you can switch back.",
+    ),
   },
 ];
-
-const PROVIDERS = ["Anthropic", "OpenAI", "OpenRouter", "Ollama and other local models"];
 
 export function Landing() {
   const navigate = useNavigate();
@@ -67,12 +71,12 @@ export function Landing() {
     if (busy) return;
     const cleanTitle = title.trim();
     if (!cleanTitle) {
-      setError("Give the space a name.");
+      setError(t("Give the space a name."));
       titleRef.current?.focus();
       return;
     }
     if (usePassword && password.length < 4) {
-      setError("The password needs at least 4 characters.");
+      setError(t("The password needs at least 4 characters."));
       return;
     }
     setBusy(true);
@@ -85,7 +89,7 @@ export function Landing() {
       if (space.token) setSpaceToken(space.id, space.token);
       navigate(`/s/${space.id}`);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Could not create the space.");
+      setError(cause instanceof Error ? cause.message : t("Could not create the space."));
       setBusy(false);
     }
   };
@@ -104,7 +108,7 @@ export function Landing() {
     <form className="start" onSubmit={onSubmit} noValidate>
       <div className="start-row">
         <label className="sr-only" htmlFor={titleId}>
-          Space name
+          {t("Space name")}
         </label>
         <input
           ref={titleRef}
@@ -112,7 +116,7 @@ export function Landing() {
           className="start-input"
           value={title}
           onChange={(event) => setTitle(event.target.value)}
-          placeholder="Name your space, e.g. Lisbon in May"
+          placeholder={t("Name your space, e.g. Lisbon in May")}
           maxLength={LIMITS.titleLength}
           autoComplete="off"
           aria-describedby={error ? errorId : undefined}
@@ -120,7 +124,7 @@ export function Landing() {
         />
         <button type="submit" className="start-btn" disabled={busy}>
           {busy ? <Spinner size={16} /> : null}
-          <span>Create space</span>
+          <span>{t("Create space")}</span>
           {busy ? null : <ArrowRight size={16} aria-hidden="true" />}
         </button>
       </div>
@@ -132,12 +136,12 @@ export function Landing() {
             onChange={(event) => setUsePassword(event.target.checked)}
           />
           <Lock size={13} aria-hidden="true" />
-          <span>Password</span>
+          <span>{t("Password")}</span>
         </label>
         {usePassword ? (
           <>
             <label className="sr-only" htmlFor={passwordId}>
-              Password
+              {t("Password")}
             </label>
             <input
               id={passwordId}
@@ -145,13 +149,15 @@ export function Landing() {
               type="password"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
-              placeholder="At least 4 characters"
+              placeholder={t("At least 4 characters")}
               autoComplete="new-password"
               maxLength={200}
             />
           </>
         ) : (
-          <span className="start-hint">No account needed. Share the link to invite people.</span>
+          <span className="start-hint">
+            {t("No account needed. Share the link to invite people.")}
+          </span>
         )}
       </div>
       {error ? (
@@ -166,103 +172,81 @@ export function Landing() {
     <div className="lp">
       <DemoNotice config={config} />
       <header className="lp-nav">
-        <a className="brand" href="/" aria-label="Sofa home">
+        <a className="brand" href="/" aria-label={t("Sofa home")}>
           <Wordmark />
         </a>
-        <nav className="lp-links" aria-label="Site">
-          <a href="#tools">Tools</a>
-          <a href="#self-host">Self-host</a>
+        <nav className="lp-links" aria-label={t("Site")}>
+          <a href="#tools">{t("Tools")}</a>
+          {window.sofaDesktop ? null : <a href="#download">{t("Download")}</a>}
           <a href={REPO_URL} target="_blank" rel="noreferrer">
             GitHub
           </a>
-          <ThemeToggle />
         </nav>
       </header>
 
       <main>
         <section className="lp-hero">
-          <p className="lp-eyebrow">Free and open source</p>
+          <p className="lp-eyebrow">{t("Free, in your browser, no account")}</p>
           <h1 className="lp-title">
-            Stop planning <br />
-            in the group chat.
+            {rich("Stop planning {br}in the group chat.", { br: <br /> })}
           </h1>
           <p className="lp-lead">
-            Open a space and ask for what your group needs: a poll, a trip plan, a cost splitter, a
-            small game. It appears for everyone at once, and asking again changes it.
+            {t(
+              "Open a space and ask for what your group needs: a poll, a trip plan, a cost splitter, a small game. It appears for everyone at once, and asking again changes it.",
+            )}
           </p>
           {startForm}
+          {config && !config.demo && config.spaceTtlHours > 0 ? (
+            <p className="start-kept">
+              {t(
+                "A space stays as long as it is used. After {time} without changes it is deleted.",
+                {
+                  time: duration(config.spaceTtlHours),
+                },
+              )}
+            </p>
+          ) : null}
+          {window.sofaDesktop ? <JoinByLink /> : null}
           <RecentSpaces />
           <Examples examples={config?.examples ?? []} />
           <ImportSpace />
         </section>
 
-        <section className="lp-demo" aria-label="Preview">
+        <section className="lp-demo" aria-label={t("Preview")}>
           <DemoSpace />
           <p className="lp-caption">
-            This is the real app, running in your browser. Go ahead and vote.
+            {t("This is the real app, running in your browser. Go ahead and vote.")}
           </p>
         </section>
 
         <section className="lp-section" id="how">
-          <h2 className="lp-h2">Three steps, no accounts</h2>
+          <h2 className="lp-h2">{t("Three steps, no accounts")}</h2>
           <ol className="lp-steps">
             {STEPS.map((step, index) => (
               <li key={step.title}>
                 <span className="lp-step-num">{String(index + 1).padStart(2, "0")}</span>
-                <h3>{step.title}</h3>
-                <p>{step.text}</p>
+                <h3>{t(step.title)}</h3>
+                <p>{t(step.text)}</p>
               </li>
             ))}
           </ol>
         </section>
 
         <section className="lp-section" id="tools">
-          <h2 className="lp-h2">Ready-made tools, or one written for you</h2>
+          <h2 className="lp-h2">{t("Ready-made tools, or one written for you")}</h2>
           <p className="lp-sub">
-            Ten built-in tools work without any AI key. Ask for something else and the AI writes it
-            from scratch, in a sandbox with no network access.
+            {t(
+              "Start from ten built-in tools, or ask for something nobody has made yet: the AI writes it from scratch, in a sandbox with no network access.",
+            )}
           </p>
           <Showcase />
         </section>
 
-        <section className="lp-section lp-split" id="self-host">
-          <div>
-            <h2 className="lp-h2">Yours to run</h2>
-            <p className="lp-sub">
-              One container and one SQLite file. Spaces, files and conversations stay on your
-              server. Bring a key from any of these, or run without one:
-            </p>
-            <ul className="lp-list">
-              {PROVIDERS.map((p) => (
-                <li key={p}>{p}</li>
-              ))}
-            </ul>
-            <p className="lp-sub">
-              Members can also use their own key. It stays in their browser and is never stored on
-              the server.
-            </p>
-          </div>
-          <div className="lp-code">
-            <div className="lp-code-head">
-              <span>Terminal</span>
-              <button type="button" className="lp-copy" onClick={copyInstall}>
-                {copied ? (
-                  <Check size={14} aria-hidden="true" />
-                ) : (
-                  <Copy size={14} aria-hidden="true" />
-                )}
-                <span>{copied ? "Copied" : "Copy"}</span>
-              </button>
-            </div>
-            <pre>
-              <code>{INSTALL}</code>
-            </pre>
-          </div>
-        </section>
+        {window.sofaDesktop ? null : <Download />}
 
         <section className="lp-cta">
-          <h2 className="lp-h2">Get everyone on the sofa.</h2>
-          <p className="lp-sub">Start a space, share one link, plan together.</p>
+          <h2 className="lp-h2">{t("Get everyone on the sofa.")}</h2>
+          <p className="lp-sub">{t("Start a space, share one link, plan together.")}</p>
           <button
             type="button"
             className="start-btn"
@@ -271,16 +255,53 @@ export function Landing() {
               titleRef.current?.focus({ preventScroll: true });
             }}
           >
-            <span>Create a space</span>
+            <span>{t("Create a space")}</span>
             <ArrowRight size={16} aria-hidden="true" />
           </button>
+        </section>
+
+        <section className="lp-section lp-split" id="self-host">
+          <div>
+            <h2 className="lp-h2 lp-h2-small">{t("Prefer your own server?")}</h2>
+            <p className="lp-sub">
+              {t(
+                "You do not need one to use Sofa. If you want to keep everything in-house, the same app is open source and runs as one container with one SQLite file.",
+              )}
+            </p>
+            <p className="lp-sub">
+              <a
+                href={`${REPO_URL}/blob/master/docs/self-hosting.md`}
+                target="_blank"
+                rel="noreferrer"
+              >
+                {t("Read the self-hosting guide")}
+              </a>
+            </p>
+          </div>
+          <div className="lp-code">
+            <div className="lp-code-head">
+              <span>{t("Terminal")}</span>
+              <button type="button" className="lp-copy" onClick={copyInstall}>
+                {copied ? (
+                  <Check size={14} aria-hidden="true" />
+                ) : (
+                  <Copy size={14} aria-hidden="true" />
+                )}
+                <span>{copied ? t("Copied") : t("Copy")}</span>
+              </button>
+            </div>
+            <pre>
+              <code>{INSTALL}</code>
+            </pre>
+          </div>
         </section>
       </main>
 
       <footer className="lp-foot">
         <Credit />
+        <Preferences />
         <a href={REPO_URL} target="_blank" rel="noreferrer">
-          Source on GitHub
+          {t("Source on GitHub")}
         </a>
       </footer>
     </div>

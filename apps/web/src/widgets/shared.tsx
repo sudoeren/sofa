@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { t } from "../lib/i18n";
 
 /**
  * Small helpers shared by all built-in widgets. Signatures are stable: add new helpers
@@ -39,7 +40,7 @@ export function Avatar({
       className="w-avatar"
       title={name}
       role="img"
-      aria-label={name || "Unknown member"}
+      aria-label={name || t("Unknown member")}
       style={{
         background: member.color || "var(--muted)",
         width: size,
@@ -171,7 +172,7 @@ export function MemberPick({
   members,
   onChange,
   ariaLabel,
-  emptyLabel = "Nobody",
+  emptyLabel = t("Nobody"),
   className,
   style,
   children,
@@ -232,7 +233,9 @@ export function MemberPick({
             {member.name}
           </option>
         ))}
-        {away ? <option value="away">{away.name || "Someone"} (away)</option> : null}
+        {away ? (
+          <option value="away">{t("{name} (away)", { name: away.name || t("Someone") })}</option>
+        ) : null}
       </select>
     </span>
   );

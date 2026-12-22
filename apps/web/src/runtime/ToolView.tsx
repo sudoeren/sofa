@@ -8,6 +8,7 @@ import type { WidgetProps } from "../widgets/types";
 import { ToolFrame } from "./ToolFrame";
 import { useToolRecord, useToolState } from "./useToolState";
 import "./runtime.css";
+import { t } from "../lib/i18n";
 
 // biome-ignore lint/suspicious/noExplicitAny: heterogeneous config types
 export type WidgetRegistry = Record<string, ComponentType<WidgetProps<any>>>;
@@ -37,7 +38,7 @@ export type ToolViewProps = {
 /** Body of one tool card: the native widget or the sandboxed frame, plus status. */
 export function ToolView({ doc, toolId, me, members, theme, widgets, getDef }: ToolViewProps) {
   const record = useToolRecord(doc, toolId);
-  if (!record) return <Message>This tool no longer exists.</Message>;
+  if (!record) return <Message>{t("This tool no longer exists.")}</Message>;
 
   const hasContent =
     record.kind === "widget" ? Boolean(record.widgetType) : Boolean(record.html?.trim());
@@ -74,25 +75,25 @@ export function ToolView({ doc, toolId, me, members, theme, widgets, getDef }: T
       {record.status === "error" && (
         <div className="rt-strip rt-strip-error" role="alert">
           <TriangleAlert size={14} aria-hidden="true" />
-          <span className="rt-strip-text">{record.error || "Something went wrong."}</span>
+          <span className="rt-strip-text">{record.error || t("Something went wrong.")}</span>
         </div>
       )}
       {record.status === "generating" &&
         (content ? (
           <div className="rt-working" role="status">
             <span className="rt-working-bar" aria-hidden="true" />
-            Updating this tool
+            {t("Updating this tool")}
           </div>
         ) : (
-          <div className="rt-skeleton" role="status" aria-label="Building this tool">
+          <div className="rt-skeleton" role="status" aria-label={t("Building this tool")}>
             <span />
             <span />
             <span />
-            <p>Building this tool</p>
+            <p>{t("Building this tool")}</p>
           </div>
         ))}
       {content}
-      {!content && record.status === "ready" && <Message>This tool is empty.</Message>}
+      {!content && record.status === "ready" && <Message>{t("This tool is empty.")}</Message>}
     </div>
   );
 }
@@ -125,15 +126,15 @@ function WidgetHost({ doc, record, me, members, widgets, getDef }: WidgetHostPro
 
   if (!Widget || !def || !parsed) {
     return (
-      <Message detail={type ? `Type: ${type}` : undefined}>
-        This kind of tool is not available here.
+      <Message detail={type ? t("Type: {type}", { type }) : undefined}>
+        {t("This kind of tool is not available here.")}
       </Message>
     );
   }
   if (!parsed.success) {
     return (
       <Message detail={String(parsed.error?.message ?? "").slice(0, 300) || undefined}>
-        The settings of this tool are not valid. Ask for it to be rebuilt.
+        {t("The settings of this tool are not valid. Ask for it to be rebuilt.")}
       </Message>
     );
   }
@@ -170,10 +171,10 @@ class WidgetBoundary extends Component<BoundaryProps, BoundaryState> {
     if (!this.state.error) return this.props.children;
     return (
       <div className="rt-message" role="alert">
-        <p>This tool ran into a problem.</p>
+        <p>{t("This tool ran into a problem.")}</p>
         <p className="rt-message-detail">{this.state.error.message.slice(0, 300)}</p>
         <button type="button" className="rt-btn" onClick={() => this.setState({ error: null })}>
-          Try again
+          {t("Try again")}
         </button>
       </div>
     );

@@ -1,5 +1,5 @@
 import { listTools, type ServerConfig, type SpaceInfo, type TemplateInfo } from "@sofa/shared";
-import { CloudOff, Plus, Sparkles } from "lucide-react";
+import { CloudOff, Plus } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { DemoNotice } from "../components/DemoNotice";
 import { Dialog } from "../components/Dialog";
@@ -26,6 +26,7 @@ import { type PanelTab, SidePanel } from "./SidePanel";
 import { ToolGrid } from "./ToolGrid";
 import { EXAMPLE_PROMPTS, TemplateList } from "./templates";
 import "../styles/space.css";
+import { t } from "../lib/i18n";
 
 const WIDE = "(min-width: 900px)";
 
@@ -67,7 +68,7 @@ export function SpaceScreen({ info, onRename }: Props) {
   const knownToolsRef = useRef<Set<string> | null>(null);
 
   useEffect(() => {
-    document.title = title ? `${title} · Sofa` : "Sofa";
+    document.title = title ? t("{title} · Sofa", { title }) : "Sofa";
     return () => {
       document.title = "Sofa";
     };
@@ -99,7 +100,7 @@ export function SpaceScreen({ info, onRename }: Props) {
     } catch (cause) {
       setDownload({
         busy: false,
-        error: cause instanceof Error ? cause.message : "Could not download the space.",
+        error: cause instanceof Error ? cause.message : t("Could not download the space."),
       });
     }
   }, [spaceId, title]);
@@ -184,7 +185,7 @@ export function SpaceScreen({ info, onRename }: Props) {
       setGalleryOpen(false);
       setHighlightId(toolId);
     } catch (cause) {
-      setTemplateError(cause instanceof Error ? cause.message : "Could not add that tool.");
+      setTemplateError(cause instanceof Error ? cause.message : t("Could not add that tool."));
     } finally {
       setTemplateBusy(null);
     }
@@ -204,7 +205,6 @@ export function SpaceScreen({ info, onRename }: Props) {
       <Header
         title={title}
         locked={info.locked}
-        status={status}
         me={me}
         members={members}
         panelOpen={panelOpen}
@@ -224,8 +224,10 @@ export function SpaceScreen({ info, onRename }: Props) {
           )}
           <span>
             {status === "connecting"
-              ? "Reconnecting. You can keep working; changes are sent when the connection is back."
-              : "You are offline. Changes are kept here and sent when the connection is back."}
+              ? t(
+                  "Reconnecting. You can keep working; changes are sent when the connection is back.",
+                )
+              : t("You are offline. Changes are kept here and sent when the connection is back.")}
           </span>
         </div>
       ) : null}
@@ -236,20 +238,18 @@ export function SpaceScreen({ info, onRename }: Props) {
             <GettingStarted state={onboarding.state} onDismiss={onboarding.dismiss} />
             {tools.length === 0 ? (
               <section className="empty" aria-labelledby="empty-title">
-                <span className="empty-mark" aria-hidden="true">
-                  <Sparkles size={22} />
-                </span>
                 <h2 id="empty-title" className="empty-title">
-                  The table is set. What do you need on it?
+                  {t("The table is set. What do you need on it?")}
                 </h2>
                 <p className="empty-text">
-                  Describe a tool in the box below, or start from one of these. Everyone in the
-                  space can use it right away.
+                  {t(
+                    "Describe a tool in the box below, or start from one of these. Everyone in the space can use it right away.",
+                  )}
                 </p>
 
                 {templates.length > 0 ? (
                   <>
-                    <h3 className="empty-heading">Start from a ready-made tool</h3>
+                    <h3 className="empty-heading">{t("Start from a ready-made tool")}</h3>
                     <TemplateList
                       templates={templates}
                       busyId={templateBusy}
@@ -263,16 +263,16 @@ export function SpaceScreen({ info, onRename }: Props) {
                   </p>
                 ) : null}
 
-                <h3 className="empty-heading">Or ask for something like</h3>
+                <h3 className="empty-heading">{t("Or ask for something like")}</h3>
                 <ul className="prompt-examples">
                   {EXAMPLE_PROMPTS.map((text) => (
                     <li key={text}>
                       <button
                         type="button"
                         className="prompt-example"
-                        onClick={() => fillPrompt(text)}
+                        onClick={() => fillPrompt(t(text))}
                       >
-                        {text}
+                        {t(text)}
                       </button>
                     </li>
                   ))}
@@ -299,7 +299,7 @@ export function SpaceScreen({ info, onRename }: Props) {
                     onClick={() => setGalleryOpen(true)}
                   >
                     <Plus size={16} aria-hidden="true" />
-                    <span>Add tool</span>
+                    <span>{t("Add tool")}</span>
                   </button>
                 </div>
               </>
@@ -345,8 +345,8 @@ export function SpaceScreen({ info, onRename }: Props) {
 
       {deleted ? (
         <Toast
-          text={`Deleted "${deleted.record.title || "Untitled tool"}".`}
-          actionLabel="Undo"
+          text={t('Deleted "{title}".', { title: deleted.record.title || t("Untitled tool") })}
+          actionLabel={t("Undo")}
           onAction={() => {
             undeleteTool(doc, deleted);
             setHighlightId(deleted.record.id);
@@ -358,8 +358,10 @@ export function SpaceScreen({ info, onRename }: Props) {
 
       {galleryOpen ? (
         <Dialog
-          title="Add a tool"
-          description="Ready-made tools work right away, without an AI key. You can change them later by asking."
+          title={t("Add a tool")}
+          description={t(
+            "Ready-made tools work right away, without an AI key. You can change them later by asking.",
+          )}
           size="lg"
           onClose={() => setGalleryOpen(false)}
         >
@@ -368,8 +370,8 @@ export function SpaceScreen({ info, onRename }: Props) {
           ) : (
             <p className="muted">
               {config
-                ? "This server offers no starter tools."
-                : "The starter tools could not be loaded."}
+                ? t("This server offers no starter tools.")
+                : t("The starter tools could not be loaded.")}
             </p>
           )}
           {templateError ? (
@@ -377,7 +379,7 @@ export function SpaceScreen({ info, onRename }: Props) {
               {templateError}
             </p>
           ) : null}
-          <h3 className="empty-heading">Or ask for something like</h3>
+          <h3 className="empty-heading">{t("Or ask for something like")}</h3>
           <ul className="prompt-examples">
             {EXAMPLE_PROMPTS.map((text) => (
               <li key={text}>

@@ -3,6 +3,7 @@ import { Check, Copy, Link2, Share2 } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { Popover } from "../components/Popover";
 import { QrCode } from "../components/QrCode";
+import { t } from "../lib/i18n";
 
 export async function copyText(text: string): Promise<boolean> {
   try {
@@ -42,17 +43,17 @@ function inviteLink(): string {
 export function InvitePopover({ title, locked, onInvited }: Props) {
   return (
     <Popover
-      label="Invite people"
+      label={t("Invite people")}
       className="invite-pop"
       trigger={(props, open) => (
         <button
           type="button"
           className={clsx("btn btn-primary invite", open && "is-open")}
-          aria-label="Invite"
+          aria-label={t("Invite")}
           {...props}
         >
           <Link2 size={16} aria-hidden="true" />
-          <span className="invite-label">Invite</span>
+          <span className="invite-label">{t("Invite")}</span>
         </button>
       )}
     >
@@ -90,13 +91,13 @@ function InvitePanel({ title, locked, onInvited }: Props) {
 
   return (
     <>
-      <h2 className="invite-title">Invite people</h2>
+      <h2 className="invite-title">{t("Invite people")}</h2>
       <p className="invite-text">
-        Anyone with this link can join and edit.
-        {locked ? " They also need the password." : ""}
+        {t("Anyone with this link can join and edit.")}{" "}
+        {locked ? ` ${t("They also need the password.")}` : ""}
       </p>
       <label className="sr-only" htmlFor={fieldId}>
-        Link to this space
+        {t("Link to this space")}
       </label>
       <div className="invite-row">
         <input
@@ -113,28 +114,30 @@ function InvitePanel({ title, locked, onInvited }: Props) {
           ) : (
             <Copy size={15} aria-hidden="true" />
           )}
-          <span>{copied === "copied" ? "Copied" : "Copy"}</span>
+          <span>{copied === "copied" ? t("Copied") : t("Copy")}</span>
         </button>
       </div>
       <p className="sr-only" role="status" aria-live="polite">
         {copied === "copied"
-          ? "Link copied to the clipboard"
+          ? t("Link copied to the clipboard")
           : copied === "failed"
-            ? "Could not copy. The link is selected; copy it yourself."
+            ? t("Could not copy. The link is selected; copy it yourself.")
             : ""}
       </p>
       {copied === "failed" ? (
-        <p className="invite-note">Could not copy. The link is selected; copy it yourself.</p>
+        <p className="invite-note">
+          {t("Could not copy. The link is selected; copy it yourself.")}
+        </p>
       ) : null}
       {canShare ? (
         <button type="button" className="btn invite-share" onClick={share}>
           <Share2 size={15} aria-hidden="true" />
-          <span>Share</span>
+          <span>{t("Share")}</span>
         </button>
       ) : null}
       <div className="invite-qr">
-        <QrCode value={link} label="QR code of the link to this space" />
-        <p className="invite-note">Scan with a phone camera to join.</p>
+        <QrCode value={link} label={t("QR code of the link to this space")} />
+        <p className="invite-note">{t("Scan with a phone camera to join.")}</p>
       </div>
     </>
   );

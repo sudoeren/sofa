@@ -1,6 +1,7 @@
 import clsx from "clsx";
 import { Check, Circle, X } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
+import { msg, t } from "../lib/i18n";
 import {
   loadOnboarding,
   type Onboarding,
@@ -12,12 +13,12 @@ import {
 export const DONE_DELAY_MS = 2200;
 
 const STEPS: { key: keyof OnboardingSteps; label: string; hint: string }[] = [
-  { key: "invite", label: "Invite someone", hint: "Copy or share the link" },
-  { key: "ask", label: "Ask for a tool", hint: "Use the box at the bottom" },
+  { key: "invite", label: msg("Invite someone"), hint: msg("Copy or share the link") },
+  { key: "ask", label: msg("Ask for a tool"), hint: msg("Use the box at the bottom") },
   {
     key: "change",
-    label: "Change a tool by asking",
-    hint: "In a tool's menu, pick Change with AI",
+    label: msg("Change a tool by asking"),
+    hint: msg("In a tool's menu, pick Change with AI"),
   },
 ];
 
@@ -70,15 +71,17 @@ export function GettingStarted({ state, onDismiss }: Props) {
     <section className={clsx("onboard", allDone && "is-done")} aria-labelledby="onboard-title">
       <header className="onboard-head">
         <h2 id="onboard-title" className="onboard-title">
-          Getting started
+          {t("Getting started")}
         </h2>
         <span className="onboard-count">
-          {allDone ? "All done" : `${doneCount} of ${STEPS.length}`}
+          {allDone
+            ? t("All done")
+            : t("{doneCount} of {length}", { doneCount, length: STEPS.length })}
         </span>
         <button
           type="button"
           className="icon-btn icon-btn-sm onboard-close"
-          aria-label="Dismiss getting started"
+          aria-label={t("Dismiss getting started")}
           onClick={onDismiss}
         >
           <X size={14} aria-hidden="true" />
@@ -95,10 +98,10 @@ export function GettingStarted({ state, onDismiss }: Props) {
                 <Circle size={16} aria-hidden="true" className="onboard-icon" />
               )}
               <span className="onboard-label">
-                {step.label}
-                <span className="sr-only">{done ? " (done)" : " (not done yet)"}</span>
+                {t(step.label)}
+                <span className="sr-only">{` (${done ? t("done") : t("not done yet")})`}</span>
               </span>
-              <span className="onboard-hint">{step.hint}</span>
+              <span className="onboard-hint">{t(step.hint)}</span>
             </li>
           );
         })}

@@ -6,6 +6,7 @@ import { Avatar, asRecord, entriesWithPrefix, InlineEdit, newKeyId } from "./sha
 import type { WidgetProps } from "./types";
 import "./common.css";
 import "./poll.css";
+import { t } from "../lib/i18n";
 
 type Option = { id: string; label: string; createdAt: number };
 type Vote = { memberId: string; name: string; color?: string; choices: string[] };
@@ -58,7 +59,7 @@ function readVotes(data: ToolState, valid: Set<string>, multiple: boolean): Vote
     if (choices.length === 0) continue;
     out.push({
       memberId,
-      name: typeof record.name === "string" && record.name.trim() ? record.name : "Someone",
+      name: typeof record.name === "string" && record.name.trim() ? record.name : t("Someone"),
       color: typeof record.color === "string" ? record.color : undefined,
       choices,
     });
@@ -119,10 +120,12 @@ export function Poll({ config, data, set, del, me, members }: WidgetProps<PollCo
       <div className="poll-head">
         <div className="poll-question">{config.question}</div>
         <div className="w-row poll-meta">
-          <span className="w-small w-muted">{multiple ? "Pick any that apply" : "Pick one"}</span>
+          <span className="w-small w-muted">
+            {multiple ? t("Pick any that apply") : t("Pick one")}
+          </span>
           {config.anonymous ? (
             <span className="w-chip">
-              <EyeOff size={12} aria-hidden="true" /> Anonymous
+              <EyeOff size={12} aria-hidden="true" /> {t("Anonymous")}
             </span>
           ) : null}
         </div>
@@ -131,8 +134,8 @@ export function Poll({ config, data, set, del, me, members }: WidgetProps<PollCo
       {options.length === 0 ? (
         <div className="w-empty">
           {config.allowAdd
-            ? "No options yet. Add the first one below."
-            : "This poll has no options yet."}
+            ? t("No options yet. Add the first one below.")
+            : t("This poll has no options yet.")}
         </div>
       ) : editing ? (
         <ul className="poll-list">
@@ -141,14 +144,14 @@ export function Poll({ config, data, set, del, me, members }: WidgetProps<PollCo
               <InlineEdit
                 value={option.label}
                 onCommit={(label) => rename(option, label)}
-                ariaLabel={`Rename option ${option.label}`}
+                ariaLabel={t("Rename option {label}", { label: option.label })}
                 maxLength={120}
                 required
               />
               <button
                 type="button"
                 className="w-icon-btn"
-                aria-label={`Remove option ${option.label}`}
+                aria-label={t("Remove option {label}", { label: option.label })}
                 onClick={() => set(`removed:${option.id}`, true)}
               >
                 <Trash2 size={15} aria-hidden="true" />
@@ -230,8 +233,8 @@ export function Poll({ config, data, set, del, me, members }: WidgetProps<PollCo
             className="w-input"
             value={draft}
             maxLength={120}
-            placeholder="Add an option"
-            aria-label="Add an option"
+            placeholder={t("Add an option")}
+            aria-label={t("Add an option")}
             onChange={(event) => setDraft(event.target.value)}
             onKeyDown={(event) => {
               if (event.key === "Enter") {
@@ -241,7 +244,7 @@ export function Poll({ config, data, set, del, me, members }: WidgetProps<PollCo
             }}
           />
           <button type="button" className="w-btn" onClick={addOption} disabled={!draft.trim()}>
-            <Plus size={15} aria-hidden="true" /> Add
+            <Plus size={15} aria-hidden="true" /> {t("Add")}
           </button>
         </div>
       ) : null}
@@ -249,10 +252,13 @@ export function Poll({ config, data, set, del, me, members }: WidgetProps<PollCo
       <div className="w-row-between poll-foot">
         <span className="w-small w-muted" aria-live="polite">
           {!showResults
-            ? "Results appear after you vote"
-            : `${presentVoted} of ${present.length} here ${presentVoted === 1 ? "has" : "have"} voted${
-                awayVoted > 0 ? `, ${awayVoted} more earlier` : ""
-              }`}
+            ? t("Results appear after you vote")
+            : [
+                presentVoted === 1
+                  ? t("{n} of {total} here has voted", { n: presentVoted, total: present.length })
+                  : t("{n} of {total} here have voted", { n: presentVoted, total: present.length }),
+                ...(awayVoted > 0 ? [t("{n} more earlier", { n: awayVoted })] : []),
+              ].join(", ")}
         </span>
         <span className="w-row poll-actions">
           {myChoices.length > 0 ? (
@@ -261,7 +267,7 @@ export function Poll({ config, data, set, del, me, members }: WidgetProps<PollCo
               className="w-btn w-btn-ghost w-small"
               onClick={() => del(`vote:${me.id}`)}
             >
-              Clear my vote
+              {t("Clear my vote")}
             </button>
           ) : null}
           {config.allowAdd && options.length > 0 ? (
@@ -272,7 +278,7 @@ export function Poll({ config, data, set, del, me, members }: WidgetProps<PollCo
               onClick={() => setEditing(!editing)}
             >
               {editing ? (
-                "Done"
+                t("Done")
               ) : (
                 <>
                   <Pencil size={13} aria-hidden="true" /> Edit options

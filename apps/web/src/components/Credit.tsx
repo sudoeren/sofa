@@ -1,3 +1,5 @@
+import { rich } from "../lib/i18n";
+
 export const AUTHOR_NAME = "Eren Çakar";
 export const AUTHOR_URL = "https://erencakar.com";
 
@@ -5,10 +7,13 @@ export const AUTHOR_URL = "https://erencakar.com";
 export function Credit({ className }: { className?: string }) {
   return (
     <span className={className}>
-      Made by{" "}
-      <a href={AUTHOR_URL} target="_blank" rel="noreferrer">
-        {AUTHOR_NAME}
-      </a>
+      {rich("Made by {author}", {
+        author: (
+          <a href={AUTHOR_URL} target="_blank" rel="noreferrer">
+            {AUTHOR_NAME}
+          </a>
+        ),
+      })}
     </span>
   );
 }

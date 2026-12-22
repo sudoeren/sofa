@@ -6,6 +6,7 @@ import { Avatar, asRecord, entriesWithPrefix, InlineEdit, MemberPick, newKeyId }
 import type { WidgetProps } from "./types";
 import "./common.css";
 import "./table.css";
+import { lang, msg, t } from "../lib/i18n";
 
 type ColumnType = "text" | "number" | "checkbox" | "member" | "select";
 type Column = { id: string; label: string; type: ColumnType; options: string[]; createdAt: number };
@@ -14,14 +15,17 @@ type MemberRef = { id: string; name: string };
 
 const TYPES: ColumnType[] = ["text", "number", "checkbox", "member", "select"];
 const ADDABLE: { type: ColumnType; label: string }[] = [
-  { type: "text", label: "Text" },
-  { type: "number", label: "Number" },
-  { type: "checkbox", label: "Checkbox" },
-  { type: "member", label: "Member" },
+  { type: "text", label: msg("Text") },
+  { type: "number", label: msg("Number") },
+  { type: "checkbox", label: msg("Checkbox") },
+  { type: "member", label: msg("Member") },
 ];
 const MAX_ROWS = 300;
 const MAX_COLUMNS = 16;
-const numberFormat = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
+const formatNumber = (value: number) =>
+  new Intl.NumberFormat(lang() === "tr" ? "tr" : "en-US", { maximumFractionDigits: 2 }).format(
+    value,
+  );
 
 function isType(value: unknown): value is ColumnType {
   return typeof value === "string" && (TYPES as string[]).includes(value);
@@ -299,7 +303,7 @@ export function Table({ config, data, set, del, me, members }: WidgetProps<Table
   function renderCell(row: Row, rowIndex: number, column: Column) {
     const raw = rawCell(data, row, column.id);
     const cellId = `${row.id}:${column.id}`;
-    const label = `${column.label}, row ${rowIndex + 1}`;
+    const label = t("{label}, row {rowIndex}", { label: column.label, rowIndex: rowIndex + 1 });
     if (column.type === "checkbox") {
       return (
         <input
@@ -352,7 +356,7 @@ export function Table({ config, data, set, del, me, members }: WidgetProps<Table
               <span className="tb-member-name">{name}</span>
             </>
           ) : (
-            <span className="tb-placeholder">Pick</span>
+            <span className="tb-placeholder">{t("Pick")}</span>
           )}
         </MemberPick>
       );
@@ -379,7 +383,9 @@ export function Table({ config, data, set, del, me, members }: WidgetProps<Table
     <div className="w-root tb-root" ref={rootRef}>
       {columns.length === 0 ? (
         <div className="w-empty">
-          This table has no columns{canAddColumns ? " yet. Add one below." : "."}
+          {canAddColumns
+            ? t("This table has no columns yet. Add one below.")
+            : t("This table has no columns.")}
         </div>
       ) : (
         <div className="tb-scroll">
@@ -393,7 +399,7 @@ export function Table({ config, data, set, del, me, members }: WidgetProps<Table
                         <InlineEdit
                           value={column.label}
                           onCommit={(label) => renameColumn(column, label)}
-                          ariaLabel={`Rename column ${column.label}`}
+                          ariaLabel={t("Rename column {label}", { label: column.label })}
                           maxLength={40}
                           required
                         />
@@ -401,7 +407,7 @@ export function Table({ config, data, set, del, me, members }: WidgetProps<Table
                           <button
                             type="button"
                             className="w-icon-btn tb-hover-btn"
-                            aria-label={`Remove column ${column.label}`}
+                            aria-label={t("Remove column {label}", { label: column.label })}
                             onClick={() => set(`colRemoved:${column.id}`, true)}
                           >
                             <X size={13} aria-hidden="true" />
@@ -415,7 +421,7 @@ export function Table({ config, data, set, del, me, members }: WidgetProps<Table
                 ))}
                 {canAddRows ? (
                   <th className="tb-actions">
-                    <span className="tb-sr">Row actions</span>
+                    <span className="tb-sr">{t("Row actions")}</span>
                   </th>
                 ) : null}
               </tr>
@@ -433,7 +439,7 @@ export function Table({ config, data, set, del, me, members }: WidgetProps<Table
                       <button
                         type="button"
                         className="w-icon-btn tb-hover-btn"
-                        aria-label={`Remove row ${rowIndex + 1}`}
+                        aria-label={t("Remove row {rowIndex}", { rowIndex: rowIndex + 1 })}
                         onClick={() => set(`rowRemoved:${row.id}`, true)}
                       >
                         <Trash2 size={14} aria-hidden="true" />
@@ -445,7 +451,7 @@ export function Table({ config, data, set, del, me, members }: WidgetProps<Table
               {rows.length === 0 ? (
                 <tr>
                   <td className="tb-none" colSpan={columns.length + (canAddRows ? 1 : 0)}>
-                    {canAddRows ? "No rows yet. Add the first one below." : "No rows yet."}
+                    {canAddRows ? t("No rows yet. Add the first one below.") : t("No rows yet.")}
                   </td>
                 </tr>
               ) : null}
@@ -461,15 +467,15 @@ export function Table({ config, data, set, del, me, members }: WidgetProps<Table
                         <td
                           key={column.id}
                           className="tb-sum is-number w-num"
-                          aria-label={`Total ${column.label}`}
+                          aria-label={t("Total {label}", { label: column.label })}
                         >
-                          {numberFormat.format(sum)}
+                          {formatNumber(sum)}
                         </td>
                       );
                     }
                     return (
                       <td key={column.id} className="tb-sum">
-                        {index === 0 && firstNumber > 0 ? "Total" : ""}
+                        {index === 0 && firstNumber > 0 ? t("Total") : ""}
                       </td>
                     );
                   })}
@@ -488,8 +494,8 @@ export function Table({ config, data, set, del, me, members }: WidgetProps<Table
             ref={columnInput}
             value={columnDraft}
             maxLength={40}
-            placeholder="Column name"
-            aria-label="Column name"
+            placeholder={t("Column name")}
+            aria-label={t("Column name")}
             onChange={(event) => setColumnDraft(event.target.value)}
             onKeyDown={(event) => {
               if (event.key === "Enter") {
@@ -502,7 +508,7 @@ export function Table({ config, data, set, del, me, members }: WidgetProps<Table
           />
           <select
             className="w-input tb-type"
-            aria-label="Column type"
+            aria-label={t("Column type")}
             value={columnType}
             onChange={(event) =>
               setColumnType(isType(event.target.value) ? event.target.value : "text")
@@ -510,7 +516,7 @@ export function Table({ config, data, set, del, me, members }: WidgetProps<Table
           >
             {ADDABLE.map((entry) => (
               <option key={entry.type} value={entry.type}>
-                {entry.label}
+                {t(entry.label)}
               </option>
             ))}
           </select>
@@ -520,21 +526,21 @@ export function Table({ config, data, set, del, me, members }: WidgetProps<Table
             onClick={addColumn}
             disabled={!columnDraft.trim()}
           >
-            Add
+            {t("Add")}
           </button>
           <button
             type="button"
             className="w-btn w-btn-ghost"
             onClick={() => setAddingColumn(false)}
           >
-            Cancel
+            {t("Cancel")}
           </button>
         </div>
       ) : canAddRows || canAddColumns ? (
         <div className="w-row tb-foot">
           {canAddRows && columns.length > 0 ? (
             <button type="button" className="w-btn w-btn-ghost tb-add" onClick={() => addRow()}>
-              <Plus size={15} aria-hidden="true" /> Add row
+              <Plus size={15} aria-hidden="true" /> {t("Add row")}
             </button>
           ) : null}
           {canAddColumns && columns.length < MAX_COLUMNS ? (
@@ -543,7 +549,7 @@ export function Table({ config, data, set, del, me, members }: WidgetProps<Table
               className="w-btn w-btn-ghost tb-add"
               onClick={() => setAddingColumn(true)}
             >
-              <Plus size={15} aria-hidden="true" /> Add column
+              <Plus size={15} aria-hidden="true" /> {t("Add column")}
             </button>
           ) : null}
         </div>

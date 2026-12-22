@@ -92,7 +92,10 @@ describe("examples on the landing page", () => {
     await screen.findByText("Opened space");
     const init = call("/examples/trip");
     expect(init?.method).toBe("POST");
-    expect(JSON.parse(String(init?.body))).toEqual({ user: { id: me?.id, name: "Deniz" } });
+    expect(JSON.parse(String(init?.body))).toEqual({
+      user: { id: me?.id, name: "Deniz" },
+      lang: "en",
+    });
   });
 
   it("creates a user id when nobody has chosen a name yet, and shows errors inline", async () => {

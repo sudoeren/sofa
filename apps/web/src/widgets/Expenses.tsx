@@ -17,6 +17,7 @@ import { Avatar, InlineEdit, memberName, newKeyId } from "./shared";
 import type { WidgetProps } from "./types";
 import "./common.css";
 import "./expenses.css";
+import { locale, t } from "../lib/i18n";
 
 type FormValues = {
   title: string;
@@ -43,8 +44,8 @@ export function Expenses({ config, data, set, del, me, members }: WidgetProps<Ex
   const activeIds = active.map((person) => person.id);
   const byId = new Map(people.map((person) => [person.id, person]));
   const colorOf = (id: string) => members.find((member) => member.id === id)?.color;
-  const nameOf = (id: string) => byId.get(id)?.name ?? memberName(members, id, "Someone");
-  const money = (minor: number) => formatMoney(minor, currency);
+  const nameOf = (id: string) => byId.get(id)?.name ?? memberName(members, id, t("Someone"));
+  const money = (minor: number) => formatMoney(minor, currency, locale() ?? "en");
 
   const balances = computeBalances(expenses, activeIds);
   const netOf = new Map(balances.map((balance) => [balance.id, balance.net]));
@@ -84,7 +85,10 @@ export function Expenses({ config, data, set, del, me, members }: WidgetProps<Ex
       del(`removed:person:${me.id}`);
       return;
     }
-    set(`person:${me.id}`, { name: me.name.trim().slice(0, 40) || "Me", order: nextOrder(people) });
+    set(`person:${me.id}`, {
+      name: me.name.trim().slice(0, 40) || t("Me"),
+      order: nextOrder(people),
+    });
   }
 
   function renamePerson(person: ExpensePerson, name: string) {
@@ -114,22 +118,22 @@ export function Expenses({ config, data, set, del, me, members }: WidgetProps<Ex
     <div className="w-root ex-root">
       <div className="ex-summary">
         <div>
-          <div className="w-small w-muted">Total spent</div>
+          <div className="w-small w-muted">{t("Total spent")}</div>
           <div className="ex-total w-num">{money(total)}</div>
         </div>
         <div className="w-small w-muted ex-summary-meta">
-          {counted.length} {counted.length === 1 ? "expense" : "expenses"}
+          {counted.length} {counted.length === 1 ? t("expense") : t("expenses")}
           <br />
-          {active.length} {active.length === 1 ? "person" : "people"}
+          {active.length} {active.length === 1 ? t("person") : t("people")}
         </div>
       </div>
 
       <div className="ex-columns">
-        <section className="ex-section" aria-label="Expenses">
-          <h4 className="ex-heading">Expenses</h4>
+        <section className="ex-section" aria-label={t("Expenses")}>
+          <h4 className="ex-heading">{t("Expenses")}</h4>
           {expenses.length === 0 && editing !== "new" ? (
             <div className="w-empty w-small">
-              Nothing yet. Add the first thing someone paid for.
+              {t("Nothing yet. Add the first thing someone paid for.")}
             </div>
           ) : (
             <ul className="ex-list">
@@ -153,13 +157,12 @@ export function Expenses({ config, data, set, del, me, members }: WidgetProps<Ex
                       type="button"
                       className="ex-item-main"
                       onClick={() => setEditing(expense.id)}
-                      aria-label={`Edit ${expense.title}`}
+                      aria-label={t("Edit {title}", { title: expense.title })}
                     >
                       <span className="w-grow ex-item-text">
                         <span className="ex-item-title">{expense.title}</span>
                         <span className="w-small w-muted ex-item-meta">
-                          {nameOf(expense.paidBy)} paid
-                          {" · "}
+                          {t("{name} paid", { name: nameOf(expense.paidBy) })} {" · "}
                           {splitLabel(expense, activeIds, nameOf)}
                         </span>
                       </span>
@@ -185,16 +188,16 @@ export function Expenses({ config, data, set, del, me, members }: WidgetProps<Ex
           ) : (
             <button type="button" className="w-btn ex-add" onClick={() => setEditing("new")}>
               <Plus size={15} aria-hidden="true" />
-              Add expense
+              {t("Add expense")}
             </button>
           )}
         </section>
 
         <div className="ex-side">
-          <section className="ex-section" aria-label="Balances">
-            <h4 className="ex-heading">Balances</h4>
+          <section className="ex-section" aria-label={t("Balances")}>
+            <h4 className="ex-heading">{t("Balances")}</h4>
             {rows.length === 0 ? (
-              <div className="w-small w-muted">Add the people who share the costs.</div>
+              <div className="w-small w-muted">{t("Add the people who share the costs.")}</div>
             ) : (
               <ul className="ex-list">
                 {rows.map((row) => {
@@ -209,18 +212,18 @@ export function Expenses({ config, data, set, del, me, members }: WidgetProps<Ex
                             key={editKey}
                             value={row.name}
                             onCommit={(name) => renamePerson(person, name)}
-                            ariaLabel={`Name of ${row.name}`}
+                            ariaLabel={t("Name of {name}", { name: row.name })}
                             maxLength={40}
                           />
                         ) : (
                           <span className="ex-person-left">
-                            {row.name} <span className="w-chip">removed</span>
+                            {row.name} <span className="w-chip">{t("removed")}</span>
                           </span>
                         )}
                       </span>
                       <span
                         className={`w-num ex-net ${net > 0 ? "is-plus" : net < 0 ? "is-minus" : "is-even"}`}
-                        title={net > 0 ? "Gets back" : net < 0 ? "Owes" : "Even"}
+                        title={net > 0 ? t("Gets back") : net < 0 ? t("Owes") : t("Even")}
                       >
                         {net === 0 ? "even" : `${net > 0 ? "+" : "−"}${money(Math.abs(net))}`}
                       </span>
@@ -229,8 +232,8 @@ export function Expenses({ config, data, set, del, me, members }: WidgetProps<Ex
                           <button
                             type="button"
                             className="w-icon-btn"
-                            aria-label={`Add ${row.name} back`}
-                            title="Add back"
+                            aria-label={t("Add {name} back", { name: row.name })}
+                            title={t("Add back")}
                             onClick={() => del(`removed:person:${row.id}`)}
                           >
                             <Undo2 size={14} aria-hidden="true" />
@@ -242,8 +245,8 @@ export function Expenses({ config, data, set, del, me, members }: WidgetProps<Ex
                         <button
                           type="button"
                           className="w-icon-btn ex-quiet"
-                          aria-label={`Remove ${row.name}`}
-                          title="Remove"
+                          aria-label={t("Remove {name}", { name: row.name })}
+                          title={t("Remove")}
                           onClick={() => set(`removed:person:${row.id}`, true)}
                         >
                           <X size={14} aria-hidden="true" />
@@ -259,33 +262,33 @@ export function Expenses({ config, data, set, del, me, members }: WidgetProps<Ex
                 className="w-input"
                 value={newName}
                 onChange={(event) => setNewName(event.target.value)}
-                placeholder="Add a person"
-                aria-label="Name of the person to add"
+                placeholder={t("Add a person")}
+                aria-label={t("Name of the person to add")}
                 maxLength={40}
               />
               <button
                 type="submit"
                 className="w-btn"
                 disabled={!newName.trim()}
-                aria-label="Add person"
+                aria-label={t("Add person")}
               >
                 <Plus size={15} aria-hidden="true" />
               </button>
               {!meActive && (
                 <button type="button" className="w-btn ex-add-me" onClick={addMe}>
                   <UserPlus size={15} aria-hidden="true" />
-                  Add me
+                  {t("Add me")}
                 </button>
               )}
             </form>
           </section>
 
-          <section className="ex-section" aria-label="Settle up">
-            <h4 className="ex-heading">Settle up</h4>
+          <section className="ex-section" aria-label={t("Settle up")}>
+            <h4 className="ex-heading">{t("Settle up")}</h4>
             {payments.length === 0 ? (
               <div className="ex-settled w-small">
                 <Check size={14} aria-hidden="true" />
-                {counted.length === 0 ? "Nothing to settle yet." : "Everyone is even."}
+                {counted.length === 0 ? t("Nothing to settle yet.") : t("Everyone is even.")}
               </div>
             ) : (
               <ul className="ex-list">
@@ -317,11 +320,11 @@ function splitLabel(
   nameOf: (id: string) => string,
 ): string {
   if (!expense.splitBetween)
-    return activeIds.length === 0 ? "nobody to split with" : "split between everyone";
+    return activeIds.length === 0 ? t("nobody to split with") : t("split between everyone");
   const ids = expense.splitBetween;
-  if (ids.length === 1) return `for ${nameOf(ids[0] ?? "")} only`;
-  if (ids.length <= 3) return `split between ${ids.map(nameOf).join(", ")}`;
-  return `split between ${ids.length} people`;
+  if (ids.length === 1) return t("for {nameOf} only", { nameOf: nameOf(ids[0] ?? "") });
+  if (ids.length <= 3) return t("split between {join}", { join: ids.map(nameOf).join(", ") });
+  return t("split between {length} people", { length: ids.length });
 }
 
 function ExpenseForm({
@@ -358,7 +361,7 @@ function ExpenseForm({
     (id) => id && !activeIds.includes(id),
   );
   const extra = [...new Set(referenced)].map(
-    (id) => people.find((person) => person.id === id) ?? { id, name: "Someone" },
+    (id) => people.find((person) => person.id === id) ?? { id, name: t("Someone") },
   );
   const payers = [...active, ...extra.filter((person) => person.id === expense?.paidBy)];
   const sharers = [
@@ -379,22 +382,22 @@ function ExpenseForm({
     event.preventDefault();
     const cleanTitle = title.trim().slice(0, 80);
     const amountMinor = parseAmountInput(amount, digits);
-    if (!cleanTitle) return setError("Say what it was for.");
-    if (amountMinor === null) return setError("Enter an amount above zero.");
+    if (!cleanTitle) return setError(t("Say what it was for."));
+    if (amountMinor === null) return setError(t("Enter an amount above zero."));
     if (!paidBy || !payers.some((person) => person.id === paidBy))
-      return setError("Choose who paid.");
+      return setError(t("Choose who paid."));
     if (subset && subset.length === 0)
-      return setError("Choose at least one person to split between.");
+      return setError(t("Choose at least one person to split between."));
     onSave({ title: cleanTitle, amountMinor, paidBy, splitBetween: subset });
   }
 
   if (active.length === 0 && !expense) {
     return (
       <div className="ex-form">
-        <div className="w-small w-muted">Add at least one person under Balances first.</div>
+        <div className="w-small w-muted">{t("Add at least one person under Balances first.")}</div>
         <div className="ex-form-actions">
           <button type="button" className="w-btn" onClick={onCancel}>
-            Close
+            {t("Close")}
           </button>
         </div>
       </div>
@@ -405,15 +408,15 @@ function ExpenseForm({
     <form
       className="ex-form"
       onSubmit={submit}
-      aria-label={expense ? `Edit ${expense.title}` : "New expense"}
+      aria-label={expense ? t("Edit {title}", { title: expense.title }) : t("New expense")}
     >
       <div className="ex-form-row">
         <input
           className="w-input ex-form-title"
           value={title}
           onChange={(event) => setTitle(event.target.value)}
-          placeholder="What was it for?"
-          aria-label="Title"
+          placeholder={t("What was it for?")}
+          aria-label={t("Title")}
           maxLength={80}
           // biome-ignore lint/a11y/noAutofocus: the form opens on the member's own request
           autoFocus
@@ -425,7 +428,7 @@ function ExpenseForm({
             onChange={(event) => setAmount(event.target.value)}
             placeholder="0.00"
             inputMode="decimal"
-            aria-label={`Amount in ${currency}`}
+            aria-label={t("Amount in {currency}", { currency })}
             maxLength={16}
           />
           <span className="ex-currency w-small w-muted" aria-hidden="true">
@@ -435,7 +438,7 @@ function ExpenseForm({
       </div>
       <div className="ex-form-row">
         <label className="w-small w-muted ex-label" htmlFor={`${uid}-payer`}>
-          Paid by
+          {t("Paid by")}
         </label>
         <select
           id={`${uid}-payer`}
@@ -443,7 +446,9 @@ function ExpenseForm({
           value={paidBy}
           onChange={(event) => setPaidBy(event.target.value)}
         >
-          {!payers.some((person) => person.id === paidBy) && <option value="">Choose</option>}
+          {!payers.some((person) => person.id === paidBy) && (
+            <option value="">{t("Choose")}</option>
+          )}
           {payers.map((person) => (
             <option key={person.id} value={person.id}>
               {person.name}
@@ -453,7 +458,9 @@ function ExpenseForm({
       </div>
       <fieldset className="ex-split">
         <legend className="w-small w-muted">
-          Split equally between {subset ? `${tickedCount} of ${sharers.length}` : "everyone"}
+          {subset
+            ? t("Split equally between {n} of {total}", { n: tickedCount, total: sharers.length })
+            : t("Split equally between everyone")}
         </legend>
         <div className="ex-split-chips">
           {sharers.map((person) => (
@@ -477,15 +484,15 @@ function ExpenseForm({
         {onDelete && (
           <button type="button" className="w-btn w-btn-ghost ex-delete" onClick={onDelete}>
             <Trash2 size={14} aria-hidden="true" />
-            Delete
+            {t("Delete")}
           </button>
         )}
         <span className="w-grow" />
         <button type="button" className="w-btn w-btn-ghost" onClick={onCancel}>
-          Cancel
+          {t("Cancel")}
         </button>
         <button type="submit" className="w-btn w-btn-primary">
-          {expense ? "Save" : "Add"}
+          {expense ? t("Save") : t("Add")}
         </button>
       </div>
     </form>

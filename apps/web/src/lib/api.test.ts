@@ -89,7 +89,10 @@ describe("api client", () => {
     });
     expect(lastCall().url).toBe(`/api/spaces/${SPACE}/templates/poll`);
     expect(lastCall().headers.Authorization).toBe("Bearer tok-123");
-    expect(JSON.parse(String(lastCall().init.body))).toEqual({ user: { id: "u1", name: "Deniz" } });
+    expect(JSON.parse(String(lastCall().init.body))).toEqual({
+      user: { id: "u1", name: "Deniz" },
+      lang: "en",
+    });
 
     fetchMock.mockImplementation(async () =>
       respond(200, { url: "https://a.b/", title: "A", description: "" }),

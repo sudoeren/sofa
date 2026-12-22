@@ -8,8 +8,9 @@ import {
   toolStateMap,
   toolsMap,
 } from "@sofa/shared";
-import { getWidgetDef } from "@sofa/widgets";
+import { getWidgetDef, localizeContent } from "@sofa/widgets";
 import * as Y from "yjs";
+import { lang, t } from "../../lib/i18n";
 
 /** Local, in-memory stand-ins for a real space. Nothing here talks to the server. */
 
@@ -35,11 +36,11 @@ export function widgetRecord(
   const now = Date.now();
   return {
     id,
-    title: def.starter.title,
-    description: def.starter.description,
+    title: t(def.starter.title),
+    description: t(def.starter.description),
     kind: "widget",
     widgetType,
-    config: def.configSchema.parse(def.starter.config) as JsonValue,
+    config: localizeContent(def.configSchema.parse(def.starter.config), lang()) as JsonValue,
     html: "",
     status: "ready",
     version: 1,
@@ -94,30 +95,30 @@ export function vote(memberInfo: MemberInfo, choices: string[]): JsonValue {
   return { name: memberInfo.name, color: memberInfo.color, choices, at: Date.now() };
 }
 
-export const BEFORE_WE_FLY = {
+export const beforeWeFly = () => ({
   items: [
-    { id: "flat", text: "Book the apartment in Alfama" },
-    { id: "fado", text: "Reserve the fado dinner" },
-    { id: "sintra", text: "Train tickets to Sintra" },
-    { id: "adapter", text: "Bring a plug adapter" },
+    { id: "flat", text: t("Book the apartment in Alfama") },
+    { id: "fado", text: t("Reserve the fado dinner") },
+    { id: "sintra", text: t("Train tickets to Sintra") },
+    { id: "adapter", text: t("Bring a plug adapter") },
   ],
   assignable: true,
   showProgress: true,
-};
+});
 
-export const LISBON_EXPENSES = {
+export const lisbonExpenses = () => ({
   currency: "EUR",
-  people: DEMO_MEMBERS.map((m) => ({ id: m.id, name: m.name })),
+  people: DEMO_MEMBERS.map((m) => ({ id: m.id, name: t(m.name) })),
   expenses: [
-    { id: "flat", title: "Apartment in Alfama, 3 nights", amount: 420, paidBy: "demo-ada" },
-    { id: "tram", title: "Tram and metro passes", amount: 48, paidBy: "demo-deniz" },
-    { id: "fado", title: "Dinner and fado", amount: 136, paidBy: "demo-you" },
+    { id: "flat", title: t("Apartment in Alfama, 3 nights"), amount: 420, paidBy: "demo-ada" },
+    { id: "tram", title: t("Tram and metro passes"), amount: 48, paidBy: "demo-deniz" },
+    { id: "fado", title: t("Dinner and fado"), amount: 136, paidBy: "demo-you" },
   ],
-};
+});
 
 /** A small generated-looking tool that follows the frame SDK rules. */
-export const PICKLE_HTML = `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>Catch the pickle</title>
+export const pickleHtml = () => `<!doctype html>
+<html lang="${lang()}"><head><meta charset="utf-8"><title>${t("Catch the pickle")}</title>
 <style>
   .top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
   h1{font-size:15px;margin:0}
@@ -129,8 +130,8 @@ export const PICKLE_HTML = `<!doctype html>
   li{display:flex;justify-content:space-between;font-size:13px}
   li b{font-variant-numeric:tabular-nums}
 </style></head><body>
-<div class="top"><h1>Catch the pickle</h1><span class="hint">tap it, it moves</span></div>
-<div class="field" id="field"><button class="pickle" id="p" aria-label="Pickle"></button></div>
+<div class="top"><h1>${t("Catch the pickle")}</h1><span class="hint">${t("tap it, it moves")}</span></div>
+<div class="field" id="field"><button class="pickle" id="p" aria-label="${t("Pickle")}"></button></div>
 <ol id="board"></ol>
 <script>
   var p = document.getElementById("p"), field = document.getElementById("field");

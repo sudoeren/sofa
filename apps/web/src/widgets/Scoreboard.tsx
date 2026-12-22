@@ -6,6 +6,7 @@ import { asRecord, entriesWithPrefix, InlineEdit, newKeyId } from "./shared";
 import type { WidgetProps } from "./types";
 import "./common.css";
 import "./scoreboard.css";
+import { t } from "../lib/i18n";
 
 type Entry = { id: string; name: string; at: number };
 type Row = Entry & { total: number; rank: number };
@@ -87,8 +88,8 @@ export function Scoreboard({ config, data, set, del, me }: WidgetProps<Scoreboar
       {config.target || config.lowestWins ? (
         <div className="w-small w-muted">
           {[
-            config.target ? `First to ${config.target}` : "",
-            config.lowestWins ? "Lowest total wins" : "",
+            config.target ? t("First to {target}", { target: config.target }) : "",
+            config.lowestWins ? t("Lowest total wins") : "",
           ]
             .filter(Boolean)
             .join(", ")}
@@ -97,7 +98,7 @@ export function Scoreboard({ config, data, set, del, me }: WidgetProps<Scoreboar
 
       {rows.length === 0 ? (
         <div className="w-empty">
-          {config.allowAdd ? "No players yet. Add the first one below." : "No players yet."}
+          {config.allowAdd ? t("No players yet. Add the first one below.") : t("No players yet.")}
         </div>
       ) : (
         <ol className="sb-list">
@@ -113,14 +114,14 @@ export function Scoreboard({ config, data, set, del, me }: WidgetProps<Scoreboar
                     onCommit={(name) =>
                       set(`entry:${row.id}`, { name, createdAt: row.at || Date.now(), by: me.id })
                     }
-                    ariaLabel={`Rename ${row.name}`}
+                    ariaLabel={t("Rename {name}", { name: row.name })}
                     maxLength={60}
                     required
                   />
                   <button
                     type="button"
                     className="w-icon-btn"
-                    aria-label={`Remove ${row.name}`}
+                    aria-label={t("Remove {name}", { name: row.name })}
                     onClick={() => set(`removed:${row.id}`, true)}
                   >
                     <Trash2 size={15} aria-hidden="true" />
@@ -130,21 +131,25 @@ export function Scoreboard({ config, data, set, del, me }: WidgetProps<Scoreboar
             }
             return (
               <li key={row.id} className={`sb-row${leading ? " is-leading" : ""}`}>
-                <span className="sb-rank w-num" title={started ? `Place ${row.rank}` : undefined}>
+                <span
+                  className="sb-rank w-num"
+                  title={started ? t("Place {rank}", { rank: row.rank }) : undefined}
+                >
                   {started ? row.rank : ""}
                 </span>
                 <span className="sb-name">
                   {row.name}
                   {reached ? (
                     <span className="w-chip w-chip-accent">
-                      <Trophy size={12} aria-hidden="true" /> {config.target} reached
+                      <Trophy size={12} aria-hidden="true" />{" "}
+                      {t("{target} reached", { target: config.target ?? 0 })}
                     </span>
                   ) : null}
                 </span>
                 <button
                   type="button"
                   className="w-btn sb-step"
-                  aria-label={`Take ${config.step} from ${row.name}`}
+                  aria-label={t("Take {step} from {name}", { step: config.step, name: row.name })}
                   onClick={() => give(row, -config.step)}
                 >
                   <Minus size={15} aria-hidden="true" />
@@ -154,14 +159,14 @@ export function Scoreboard({ config, data, set, del, me }: WidgetProps<Scoreboar
                   value={String(row.total)}
                   onCommit={(typed) => give(row, Number(typed) - row.total)}
                   accept={(typed) => /^-?\d+$/.test(typed)}
-                  ariaLabel={`Total of ${row.name}`}
+                  ariaLabel={t("Total of {name}", { name: row.name })}
                   maxLength={10}
                   required
                 />
                 <button
                   type="button"
                   className="w-btn sb-step"
-                  aria-label={`Give ${config.step} to ${row.name}`}
+                  aria-label={t("Give {step} to {name}", { step: config.step, name: row.name })}
                   onClick={() => give(row, config.step)}
                 >
                   <Plus size={15} aria-hidden="true" />
@@ -179,21 +184,21 @@ export function Scoreboard({ config, data, set, del, me }: WidgetProps<Scoreboar
             className="w-input"
             value={draft}
             maxLength={60}
-            placeholder="Add a player or team"
-            aria-label="Add a player or team"
+            placeholder={t("Add a player or team")}
+            aria-label={t("Add a player or team")}
             onChange={(event) => setDraft(event.target.value)}
           />
           <button type="submit" className="w-btn" disabled={!draft.trim()}>
-            <Plus size={15} aria-hidden="true" /> Add
+            <Plus size={15} aria-hidden="true" /> {t("Add")}
           </button>
         </form>
       ) : null}
 
       {confirming ? (
-        <div className="w-row sb-foot" role="alertdialog" aria-label="Reset all points?">
-          <span className="w-small w-grow">Set everyone back to 0?</span>
+        <div className="w-row sb-foot" role="alertdialog" aria-label={t("Reset all points?")}>
+          <span className="w-small w-grow">{t("Set everyone back to 0?")}</span>
           <button type="button" className="w-btn w-small" onClick={() => setConfirming(false)}>
-            Keep
+            {t("Keep")}
           </button>
           <button
             type="button"
@@ -203,7 +208,7 @@ export function Scoreboard({ config, data, set, del, me }: WidgetProps<Scoreboar
               setConfirming(false);
             }}
           >
-            Reset points
+            {t("Reset points")}
           </button>
         </div>
       ) : rows.length > 0 ? (
@@ -215,7 +220,7 @@ export function Scoreboard({ config, data, set, del, me }: WidgetProps<Scoreboar
             onClick={() => setSorted(!sorted)}
           >
             <ArrowDownWideNarrow size={13} aria-hidden="true" />
-            {sorted ? "Sorted by place" : "Sort by place"}
+            {sorted ? t("Sorted by place") : t("Sort by place")}
           </button>
           {started ? (
             <button
@@ -223,7 +228,7 @@ export function Scoreboard({ config, data, set, del, me }: WidgetProps<Scoreboar
               className="w-btn w-btn-ghost w-small"
               onClick={() => setConfirming(true)}
             >
-              <RotateCcw size={13} aria-hidden="true" /> Reset
+              <RotateCcw size={13} aria-hidden="true" /> {t("Reset")}
             </button>
           ) : null}
           {config.allowAdd ? (
@@ -234,7 +239,7 @@ export function Scoreboard({ config, data, set, del, me }: WidgetProps<Scoreboar
               onClick={() => setEditing(!editing)}
             >
               {editing ? (
-                "Done"
+                t("Done")
               ) : (
                 <>
                   <Pencil size={13} aria-hidden="true" /> Edit

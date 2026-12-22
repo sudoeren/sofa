@@ -16,6 +16,7 @@ import { Avatar } from "../components/Avatar";
 import { Spinner } from "../components/Spinner";
 import { deleteFile, fileUrl, previewLink, uploadFile } from "../lib/api";
 import { formatBytes, hostOf, normalizeUrl, relativeTime } from "../lib/format";
+import { t } from "../lib/i18n";
 import { useSpace } from "../lib/space";
 import { useMaterials } from "../lib/yhooks";
 
@@ -103,7 +104,7 @@ export function Materials() {
     if (busy) return;
     const url = normalizeUrl(link);
     if (!url) {
-      setError("That does not look like a web address.");
+      setError(t("That does not look like a web address."));
       return;
     }
     setBusy("link");
@@ -135,11 +136,18 @@ export function Materials() {
     setError("");
     for (const file of files) {
       if (file.size > LIMITS.fileBytes) {
-        problems.push(`${file.name} is larger than ${formatBytes(LIMITS.fileBytes)}.`);
+        problems.push(
+          t("{name} is larger than {formatBytes}.", {
+            name: file.name,
+            formatBytes: formatBytes(LIMITS.fileBytes),
+          }),
+        );
         continue;
       }
       if (room <= 0) {
-        problems.push(`A space holds up to ${LIMITS.filesPerSpace} files.`);
+        problems.push(
+          t("A space holds up to {filesPerSpace} files.", { filesPerSpace: LIMITS.filesPerSpace }),
+        );
         break;
       }
       try {
@@ -192,7 +200,7 @@ export function Materials() {
           onClick={() => openComposer(composer === "note" ? "none" : "note")}
         >
           <StickyNote size={15} aria-hidden="true" />
-          <span>Note</span>
+          <span>{t("Note")}</span>
         </button>
         <button
           type="button"
@@ -201,7 +209,7 @@ export function Materials() {
           onClick={() => openComposer(composer === "link" ? "none" : "link")}
         >
           <Link2 size={15} aria-hidden="true" />
-          <span>Link</span>
+          <span>{t("Link")}</span>
         </button>
         <button
           type="button"
@@ -210,7 +218,7 @@ export function Materials() {
           disabled={busy === "file"}
         >
           {busy === "file" ? <Spinner size={15} /> : <Upload size={15} aria-hidden="true" />}
-          <span>{busy === "file" ? "Uploading" : "File"}</span>
+          <span>{busy === "file" ? t("Uploading") : t("File")}</span>
         </button>
         <input
           ref={fileInput}
@@ -218,7 +226,7 @@ export function Materials() {
           multiple
           className="sr-only"
           tabIndex={-1}
-          aria-label="Upload files"
+          aria-label={t("Upload files")}
           onChange={(event) => {
             const files = Array.from(event.target.files ?? []);
             event.target.value = "";
@@ -230,7 +238,7 @@ export function Materials() {
       {composer === "note" ? (
         <form className="composer" onSubmit={addNote}>
           <label className="sr-only" htmlFor={noteId}>
-            {editId ? "Edit note" : "Note"}
+            {editId ? t("Edit note") : t("Note")}
           </label>
           <textarea
             id={noteId}
@@ -244,7 +252,7 @@ export function Materials() {
                 event.currentTarget.form?.requestSubmit();
               }
             }}
-            placeholder="Dates, ideas, constraints: anything the group should keep in mind"
+            placeholder={t("Dates, ideas, constraints: anything the group should keep in mind")}
             maxLength={LIMITS.noteLength}
             // biome-ignore lint/a11y/noAutofocus: opened by the user a moment ago
             autoFocus
@@ -255,10 +263,10 @@ export function Materials() {
               className="btn btn-sm btn-ghost"
               onClick={() => openComposer("none")}
             >
-              Cancel
+              {t("Cancel")}
             </button>
             <button type="submit" className="btn btn-sm btn-primary" disabled={!note.trim()}>
-              {editId ? "Save note" : "Add note"}
+              {editId ? t("Save note") : t("Add note")}
             </button>
           </div>
         </form>
@@ -267,7 +275,7 @@ export function Materials() {
       {composer === "link" ? (
         <form className="composer" onSubmit={addLink} noValidate>
           <label className="sr-only" htmlFor={linkId}>
-            Web address
+            {t("Web address")}
           </label>
           <input
             id={linkId}
@@ -288,7 +296,7 @@ export function Materials() {
               className="btn btn-sm btn-ghost"
               onClick={() => openComposer("none")}
             >
-              Cancel
+              {t("Cancel")}
             </button>
             <button
               type="submit"
@@ -296,7 +304,7 @@ export function Materials() {
               disabled={!link.trim() || busy === "link"}
             >
               {busy === "link" ? <Spinner size={14} /> : null}
-              <span>Add link</span>
+              <span>{t("Add link")}</span>
             </button>
           </div>
         </form>
@@ -308,7 +316,7 @@ export function Materials() {
           <button
             type="button"
             className="icon-btn icon-btn-sm"
-            aria-label="Dismiss"
+            aria-label={t("Dismiss")}
             onClick={() => setError("")}
           >
             <X size={14} aria-hidden="true" />
@@ -319,10 +327,11 @@ export function Materials() {
       {materials.length === 0 ? (
         <div className="panel-empty">
           <Paperclip size={20} aria-hidden="true" />
-          <p className="panel-empty-title">Nothing collected yet</p>
+          <p className="panel-empty-title">{t("Nothing collected yet")}</p>
           <p>
-            Add notes, links and files here, or drop files anywhere on this panel. The AI reads them
-            when it builds a tool.
+            {t(
+              "Add notes, links and files here, or drop files anywhere on this panel. The AI reads them when it builds a tool.",
+            )}
           </p>
         </div>
       ) : (
@@ -352,7 +361,7 @@ export function Materials() {
                         className="btn btn-xs"
                         onClick={() => setConfirmId(null)}
                       >
-                        Keep
+                        {t("Keep")}
                       </button>
                       <button
                         type="button"
@@ -361,7 +370,7 @@ export function Materials() {
                         autoFocus
                         onClick={() => remove(material.id)}
                       >
-                        Delete
+                        {t("Delete")}
                       </button>
                     </span>
                   ) : (
@@ -370,7 +379,7 @@ export function Materials() {
                         <button
                           type="button"
                           className="icon-btn icon-btn-sm material-edit"
-                          aria-label="Edit note"
+                          aria-label={t("Edit note")}
                           onClick={() => editNote(material)}
                         >
                           <Pencil size={14} aria-hidden="true" />
@@ -379,7 +388,7 @@ export function Materials() {
                       <button
                         type="button"
                         className="icon-btn icon-btn-sm material-delete"
-                        aria-label="Delete material"
+                        aria-label={t("Delete material")}
                         onClick={() => setConfirmId(material.id)}
                       >
                         <Trash2 size={14} aria-hidden="true" />
@@ -395,7 +404,7 @@ export function Materials() {
       {dragDepth > 0 ? (
         <div className="drop-overlay" aria-hidden="true">
           <Upload size={22} />
-          <span>Drop files to add them</span>
+          <span>{t("Drop files to add them")}</span>
         </div>
       ) : null}
     </div>
@@ -433,7 +442,7 @@ function MaterialBody({ material, spaceId }: { material: Material; spaceId: stri
           </span>
         )}
         <span className="material-file-info">
-          <span className="material-file-name">{material.fileName || "File"}</span>
+          <span className="material-file-name">{material.fileName || t("File")}</span>
           {typeof material.size === "number" ? (
             <span className="material-file-size">{formatBytes(material.size)}</span>
           ) : null}

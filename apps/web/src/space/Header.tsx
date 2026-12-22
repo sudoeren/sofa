@@ -5,8 +5,7 @@ import { Link } from "react-router-dom";
 import { Avatar } from "../components/Avatar";
 import { Wordmark } from "../components/Brand";
 import { InlineEdit } from "../components/InlineEdit";
-import { ThemeToggle } from "../components/ThemeToggle";
-import type { ConnectionStatus } from "../lib/space";
+import { t } from "../lib/i18n";
 import { InvitePopover } from "./InvitePopover";
 
 const MAX_AVATARS = 5;
@@ -14,7 +13,7 @@ const MAX_AVATARS = 5;
 type Props = {
   title: string;
   locked: boolean;
-  status: ConnectionStatus;
+
   me: MemberInfo;
   members: MemberInfo[];
   panelOpen: boolean;
@@ -26,16 +25,9 @@ type Props = {
   onInvited?: () => void;
 };
 
-const STATUS_LABEL: Record<ConnectionStatus, string> = {
-  connected: "Live",
-  connecting: "Connecting",
-  disconnected: "Offline",
-};
-
 export function Header({
   title,
   locked,
-  status,
   me,
   members,
   panelOpen,
@@ -51,45 +43,48 @@ export function Header({
   return (
     <header className="space-header">
       <div className="space-header-start">
-        <Link className="brand brand-compact" to="/" aria-label="Sofa home">
+        <Link className="brand brand-compact" to="/" aria-label={t("Sofa home")}>
           <Wordmark size={18} />
         </Link>
         <div className="space-title-wrap">
           <InlineEdit
             className="space-title"
-            label="Space title"
+            label={t("Space title")}
             value={title}
-            placeholder="Untitled space"
+            placeholder={t("Untitled space")}
             maxLength={LIMITS.titleLength}
             onCommit={onRenameSpace}
           />
-          <div className="space-sub">
-            <span className={clsx("status", `status-${status}`)} role="status">
-              <span className="status-dot" aria-hidden="true" />
-              {STATUS_LABEL[status]}
-            </span>
-            {locked ? (
-              <span className="space-locked" title="This space is protected with a password">
+          {locked ? (
+            <div className="space-sub">
+              <span className="space-locked" title={t("This space is protected with a password")}>
                 <Lock size={12} aria-hidden="true" />
-                Locked
+                {t("Locked")}
               </span>
-            ) : null}
-          </div>
+            </div>
+          ) : null}
         </div>
       </div>
 
       <div className="space-header-end">
-        <ul className="members" aria-label={`${members.length} in this space`}>
+        <ul
+          className="members"
+          aria-label={t("{length} in this space", { length: members.length })}
+        >
           {shown.map((member) => (
             <li
               key={member.id}
               className="member"
-              data-tip={member.id === me.id ? `${member.name} (you)` : member.name}
+              data-tip={
+                member.id === me.id ? t("{name} (you)", { name: member.name }) : member.name
+              }
             >
               <button
                 type="button"
                 className="member-focus"
-                aria-label={member.id === me.id ? `${member.name} (you)` : member.name}
+                aria-label={
+                  member.id === me.id ? t("{name} (you)", { name: member.name }) : member.name
+                }
               >
                 <Avatar member={member} />
               </button>
@@ -100,7 +95,10 @@ export function Header({
               <button
                 type="button"
                 className="member-focus"
-                aria-label={`${hidden.length} more: ${hidden.map((member) => member.name).join(", ")}`}
+                aria-label={t("{length} more: {join}", {
+                  length: hidden.length,
+                  join: hidden.map((member) => member.name).join(", "),
+                })}
               >
                 <span className="avatar avatar-more" aria-hidden="true">
                   +{hidden.length}
@@ -110,19 +108,23 @@ export function Header({
           ) : null}
         </ul>
 
-        <button type="button" className="btn btn-add" onClick={onOpenGallery} aria-label="Add tool">
+        <button
+          type="button"
+          className="btn btn-add"
+          onClick={onOpenGallery}
+          aria-label={t("Add tool")}
+        >
           <Plus size={16} aria-hidden="true" />
-          <span className="hide-narrow">Add tool</span>
+          <span className="hide-narrow">{t("Add tool")}</span>
         </button>
 
         <InvitePopover title={title} locked={locked} onInvited={onInvited} />
 
-        <ThemeToggle />
         <button
           type="button"
           className="icon-btn"
-          aria-label="Settings"
-          title="Settings"
+          aria-label={t("Settings")}
+          title={t("Settings")}
           onClick={onOpenSettings}
         >
           <Settings size={18} aria-hidden="true" />
@@ -131,9 +133,9 @@ export function Header({
           type="button"
           className={clsx("icon-btn", panelOpen && "is-active")}
           aria-label={
-            panelOpen ? "Hide materials and conversation" : "Show materials and conversation"
+            panelOpen ? t("Hide materials and conversation") : t("Show materials and conversation")
           }
-          title="Materials and conversation"
+          title={t("Materials and conversation")}
           aria-pressed={panelOpen}
           onClick={onTogglePanel}
         >

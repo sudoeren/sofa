@@ -4,6 +4,7 @@ import { type FormEvent, useCallback, useEffect, useId, useState } from "react";
 import { useParams } from "react-router-dom";
 import { Spinner } from "../components/Spinner";
 import { ApiError, getSpace, unlockSpace } from "../lib/api";
+import { t } from "../lib/i18n";
 import { SpaceProvider } from "../lib/space";
 import {
   clearSpaceToken,
@@ -55,7 +56,7 @@ function SpaceEntry({ spaceId }: { spaceId: string }) {
         } else
           setLoad({
             state: "error",
-            message: cause instanceof Error ? cause.message : "Could not open the space.",
+            message: cause instanceof Error ? cause.message : t("Could not open the space."),
           });
       });
     return () => controller.abort();
@@ -64,7 +65,7 @@ function SpaceEntry({ spaceId }: { spaceId: string }) {
   const onAuthFailed = useCallback(() => {
     clearSpaceToken(spaceId);
     setToken(null);
-    setLockNotice("Your access to this space expired. Enter the password again.");
+    setLockNotice(t("Your access to this space expired. Enter the password again."));
   }, [spaceId]);
 
   const onRename = useCallback((name: string) => setMe(saveIdentity(name)), []);
@@ -74,7 +75,7 @@ function SpaceEntry({ spaceId }: { spaceId: string }) {
       <Gate>
         <div className="gate-loading" role="status">
           <Spinner size={20} />
-          <span>Opening the space</span>
+          <span>{t("Opening the space")}</span>
         </div>
       </Gate>
     );
@@ -85,7 +86,7 @@ function SpaceEntry({ spaceId }: { spaceId: string }) {
       <Gate>
         <GateCard
           icon={<CloudOff size={22} aria-hidden="true" />}
-          title="Could not open the space"
+          title={t("Could not open the space")}
           text={load.message}
         >
           <button
@@ -93,7 +94,7 @@ function SpaceEntry({ spaceId }: { spaceId: string }) {
             className="btn btn-primary"
             onClick={() => setAttempt((n) => n + 1)}
           >
-            Try again
+            {t("Try again")}
           </button>
         </GateCard>
       </Gate>
@@ -127,7 +128,7 @@ function SpaceEntry({ spaceId }: { spaceId: string }) {
         <Gate>
           <div className="gate-loading" role="status">
             <Spinner size={20} />
-            <span>Connecting to {info.title}</span>
+            <span>{t("Connecting to {title}", { title: info.title })}</span>
           </div>
         </Gate>
       }
@@ -165,8 +166,8 @@ function UnlockForm({
     } catch (cause) {
       setBusy(false);
       if (cause instanceof ApiError && cause.status === 403)
-        setError("That password is not right.");
-      else setError(cause instanceof Error ? cause.message : "Could not unlock the space.");
+        setError(t("That password is not right."));
+      else setError(cause instanceof Error ? cause.message : t("Could not unlock the space."));
     }
   };
 
@@ -174,12 +175,12 @@ function UnlockForm({
     <Gate>
       <GateCard
         icon={<Lock size={22} aria-hidden="true" />}
-        title={title || "Locked space"}
-        text={notice || "This space is protected with a password."}
+        title={title || t("Locked space")}
+        text={notice || t("This space is protected with a password.")}
       >
         <form className="gate-form" onSubmit={onSubmit}>
           <label className="field-label" htmlFor={inputId}>
-            Password
+            {t("Password")}
           </label>
           <input
             id={inputId}
@@ -200,7 +201,7 @@ function UnlockForm({
           ) : null}
           <button type="submit" className="btn btn-primary btn-lg" disabled={busy || !password}>
             {busy ? <Spinner /> : null}
-            <span>Unlock</span>
+            <span>{t("Unlock")}</span>
           </button>
         </form>
       </GateCard>
@@ -222,7 +223,7 @@ function NameForm({ title, onSaved }: { title: string; onSaved: (me: MemberInfo)
     <Gate>
       <GateCard
         icon={<UserRound size={22} aria-hidden="true" />}
-        title="What should we call you?"
+        title={t("What should we call you?")}
         text={
           <>
             You are joining <strong>{title}</strong>. Your name is shown to the others in the space
@@ -232,7 +233,7 @@ function NameForm({ title, onSaved }: { title: string; onSaved: (me: MemberInfo)
       >
         <form className="gate-form" onSubmit={onSubmit}>
           <label className="field-label" htmlFor={inputId}>
-            Your name
+            {t("Your name")}
           </label>
           <input
             id={inputId}
@@ -246,7 +247,7 @@ function NameForm({ title, onSaved }: { title: string; onSaved: (me: MemberInfo)
             autoFocus
           />
           <button type="submit" className="btn btn-primary btn-lg" disabled={!name.trim()}>
-            Join the space
+            {t("Join the space")}
           </button>
         </form>
       </GateCard>

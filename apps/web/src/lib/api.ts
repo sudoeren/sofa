@@ -11,6 +11,8 @@ import type {
   UserRef,
   UseTemplateResponse,
 } from "@sofa/shared";
+import { lang, msg, t } from "./i18n";
+import { serverText } from "./serverText";
 import { getSpaceToken } from "./storage";
 
 /** An error response from the server, or a failed request (status 0). */
@@ -24,12 +26,12 @@ export class ApiError extends Error {
 }
 
 const FALLBACK: Record<number, string> = {
-  400: "The server did not accept that request.",
-  401: "This space is locked. Unlock it again to continue.",
-  403: "That is not allowed. If the space is locked, the password may be wrong.",
-  404: "Not found.",
-  413: "That is too large.",
-  429: "Too many requests. Wait a moment and try again.",
+  400: msg("The server did not accept that request."),
+  401: msg("This space is locked. Unlock it again to continue."),
+  403: msg("That is not allowed. If the space is locked, the password may be wrong."),
+  404: msg("Not found."),
+  413: msg("That is too large."),
+  429: msg("Too many requests. Wait a moment and try again."),
 };
 
 type Options = {
@@ -67,7 +69,7 @@ async function request<T>(path: string, options: Options = {}): Promise<T> {
     });
   } catch (cause) {
     if (cause instanceof DOMException && cause.name === "AbortError") throw cause;
-    throw new ApiError("Could not reach the server. Check your connection and try again.", 0);
+    throw new ApiError(t("Could not reach the server. Check your connection and try again."), 0);
   }
 
   let payload: unknown = null;
@@ -86,7 +88,9 @@ async function request<T>(path: string, options: Options = {}): Promise<T> {
         ? (payload as { error: string }).error
         : "";
     throw new ApiError(
-      fromServer || FALLBACK[response.status] || `Something went wrong (${response.status}).`,
+      serverText(fromServer) ||
+        t(FALLBACK[response.status] ?? "") ||
+        t("Something went wrong ({status}).", { status: response.status }),
       response.status,
     );
   }
@@ -112,7 +116,10 @@ export function unlockSpace(spaceId: string, password: string): Promise<UnlockRe
 }
 
 export function generate(spaceId: string, body: GenerateBody): Promise<GenerateResponse> {
-  return request<GenerateResponse>(`/spaces/${enc(spaceId)}/generate`, { json: body, spaceId });
+  return request<GenerateResponse>(`/spaces/${enc(spaceId)}/generate`, {
+    json: { ...body, lang: lang() },
+    spaceId,
+  });
 }
 
 /** Stop a waiting or running request, by the id of its assistant message. */
@@ -129,7 +136,7 @@ export function applyTemplate(
   user: UserRef,
 ): Promise<UseTemplateResponse> {
   return request<UseTemplateResponse>(`/spaces/${enc(spaceId)}/templates/${enc(templateId)}`, {
-    json: { user },
+    json: { user, lang: lang() },
     spaceId,
   });
 }
@@ -157,7 +164,7 @@ export function fileUrl(fileId: string, spaceId: string): string {
 
 /** Create a new space from one of the server's examples. */
 export function openExample(exampleId: string, user: UserRef): Promise<SpaceInfo> {
-  return request<SpaceInfo>(`/examples/${enc(exampleId)}`, { json: { user } });
+  return request<SpaceInfo>(`/examples/${enc(exampleId)}`, { json: { user, lang: lang() } });
 }
 
 /** The whole space as an export file (tools, state, materials, conversation). */

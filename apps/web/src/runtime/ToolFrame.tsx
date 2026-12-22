@@ -2,6 +2,7 @@ import { type MemberInfo, type Theme, TOOL_LIMITS } from "@sofa/shared";
 import { RotateCw, TriangleAlert, X } from "lucide-react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type * as Y from "yjs";
+import { t } from "../lib/i18n";
 import { FrameSession } from "./session";
 import { buildSrcdoc, newNonce } from "./srcdoc";
 import { ToolStore } from "./store";
@@ -108,8 +109,10 @@ export function ToolFrame({
       onLost: (reason) => {
         setProblem(
           reason === "navigated"
-            ? "This tool tried to open another page, which tools are not allowed to do. It was restarted."
-            : "This tool stopped responding and was restarted.",
+            ? t(
+                "This tool tried to open another page, which tools are not allowed to do. It was restarted.",
+              )
+            : t("This tool stopped responding and was restarted."),
         );
         setStrikes((n) => n + 1);
         setEpoch((n) => n + 1);
@@ -119,7 +122,7 @@ export function ToolFrame({
     const onMessage = (event: MessageEvent) => session.handleWindowMessage(event);
     window.addEventListener("message", onMessage);
     const watchdog = window.setTimeout(() => {
-      if (!session.ready) setProblem("This tool did not start.");
+      if (!session.ready) setProblem(t("This tool did not start."));
     }, READY_TIMEOUT_MS);
     return () => {
       window.clearTimeout(watchdog);
@@ -155,7 +158,7 @@ export function ToolFrame({
               type="button"
               className="rt-strip-btn"
               onClick={restart}
-              aria-label="Reload tool"
+              aria-label={t("Reload tool")}
             >
               <RotateCw size={14} aria-hidden="true" />
             </button>
@@ -165,7 +168,7 @@ export function ToolFrame({
               type="button"
               className="rt-strip-btn"
               onClick={() => setProblem(null)}
-              aria-label="Dismiss"
+              aria-label={t("Dismiss")}
             >
               <X size={14} aria-hidden="true" />
             </button>
@@ -174,10 +177,10 @@ export function ToolFrame({
       )}
       {stopped ? (
         <div className="rt-message">
-          <p>This tool was stopped because it kept misbehaving.</p>
+          <p>{t("This tool was stopped because it kept misbehaving.")}</p>
           <button type="button" className="rt-btn" onClick={restart}>
             <RotateCw size={14} aria-hidden="true" />
-            Run it again
+            {t("Run it again")}
           </button>
         </div>
       ) : mounted ? (
@@ -185,7 +188,7 @@ export function ToolFrame({
           key={boot.nonce}
           ref={frameRef}
           className={ready ? "rt-frame" : "rt-frame rt-frame-loading"}
-          title={title || "Tool"}
+          title={title || t("Tool")}
           sandbox={SANDBOX}
           allow={ALLOW}
           referrerPolicy="no-referrer"

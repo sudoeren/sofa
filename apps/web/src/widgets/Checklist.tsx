@@ -6,6 +6,7 @@ import { Avatar, asRecord, entriesWithPrefix, InlineEdit, MemberPick, newKeyId }
 import type { WidgetProps } from "./types";
 import "./common.css";
 import "./checklist.css";
+import { t } from "../lib/i18n";
 
 type Item = { id: string; text: string; section: string; createdAt: number };
 type Done = { by: string; name: string; at: number };
@@ -69,14 +70,14 @@ function readClaim(value: unknown): Claim | null {
   if (!record || typeof record.id !== "string" || !record.id) return null;
   return {
     id: record.id,
-    name: typeof record.name === "string" && record.name.trim() ? record.name : "Someone",
+    name: typeof record.name === "string" && record.name.trim() ? record.name : t("Someone"),
     color: typeof record.color === "string" ? record.color : undefined,
   };
 }
 
 function AddItem({ section, onAdd }: { section: string; onAdd: (text: string) => void }) {
   const [draft, setDraft] = useState("");
-  const label = section ? `Add an item to ${section}` : "Add an item";
+  const label = section ? t("Add an item to {section}", { section }) : t("Add an item");
   function submit() {
     const text = draft.trim().slice(0, 200);
     if (!text) return;
@@ -90,7 +91,7 @@ function AddItem({ section, onAdd }: { section: string; onAdd: (text: string) =>
         className="w-inline-edit"
         value={draft}
         maxLength={200}
-        placeholder="Add an item"
+        placeholder={t("Add an item")}
         aria-label={label}
         onChange={(event) => setDraft(event.target.value)}
         onKeyDown={(event) => {
@@ -104,7 +105,7 @@ function AddItem({ section, onAdd }: { section: string; onAdd: (text: string) =>
       />
       {draft.trim() ? (
         <button type="button" className="w-btn cl-add-btn" onClick={submit}>
-          Add
+          {t("Add")}
         </button>
       ) : null}
     </div>
@@ -125,8 +126,8 @@ function ItemText({ text, onCommit }: { text: string; onCommit: (text: string) =
       <button
         type="button"
         className="cl-text"
-        aria-label={`Edit item: ${text}`}
-        title="Edit"
+        aria-label={t("Edit item: {text}", { text })}
+        title={t("Edit")}
         onClick={() => setEditing(true)}
       >
         {text}
@@ -136,7 +137,13 @@ function ItemText({ text, onCommit }: { text: string; onCommit: (text: string) =
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: only listens for focus leaving the input inside
     <span className="cl-text-edit" ref={holder} onBlur={() => setEditing(false)}>
-      <InlineEdit value={text} onCommit={onCommit} ariaLabel="Item text" maxLength={200} required />
+      <InlineEdit
+        value={text}
+        onCommit={onCommit}
+        ariaLabel={t("Item text")}
+        maxLength={200}
+        required
+      />
     </span>
   );
 }
@@ -187,8 +194,14 @@ export function Checklist({ config, data, set, del, me, members }: WidgetProps<C
           type="button"
           role="checkbox"
           aria-checked={done !== null}
-          aria-label={`Done: ${item.text}`}
-          title={done ? (doneBy ? `Checked off by ${doneBy}` : "Done") : "Mark as done"}
+          aria-label={t("Done: {text}", { text: item.text })}
+          title={
+            done
+              ? doneBy
+                ? t("Checked off by {doneBy}", { doneBy })
+                : t("Done")
+              : t("Mark as done")
+          }
           className="cl-check"
           onClick={() =>
             done
@@ -207,32 +220,32 @@ export function Checklist({ config, data, set, del, me, members }: WidgetProps<C
               value={{ id: claim.id, name: claimName }}
               members={present}
               onChange={(next) => assign(item, next)}
-              ariaLabel={`Assigned to ${claimName}: ${item.text}`}
+              ariaLabel={t("Assigned to {claimName}: {text}", { claimName, text: item.text })}
             >
               <Avatar
                 size={20}
                 member={{ name: claimName, color: claimMember?.color ?? claim.color }}
               />
               <span className="cl-claim-name">
-                {claim.id === me.id ? "You" : claimName.split(/\s+/)[0]}
+                {claim.id === me.id ? t("You") : claimName.split(/\s+/)[0]}
               </span>
             </MemberPick>
           ) : done ? null : (
             <button
               type="button"
               className="cl-claim"
-              aria-label={`I'll do it: ${item.text}`}
+              aria-label={t("I'll do it: {text}", { text: item.text })}
               onClick={() => assign(item, { id: me.id, name: me.name })}
             >
               <Hand size={14} aria-hidden="true" />
-              <span className="cl-claim-name">I'll do it</span>
+              <span className="cl-claim-name">{t("I'll do it")}</span>
             </button>
           )
         ) : null}
         <button
           type="button"
           className="w-icon-btn cl-remove"
-          aria-label={`Remove item: ${item.text}`}
+          aria-label={t("Remove item: {text}", { text: item.text })}
           onClick={() => set(`removed:${item.id}`, true)}
         >
           <X size={15} aria-hidden="true" />
@@ -251,7 +264,7 @@ export function Checklist({ config, data, set, del, me, members }: WidgetProps<C
           <div
             className={`w-bar w-grow${allDone ? " is-complete" : ""}`}
             role="progressbar"
-            aria-label="Progress"
+            aria-label={t("Progress")}
             aria-valuemin={0}
             aria-valuemax={items.length}
             aria-valuenow={doneCount}
@@ -259,7 +272,9 @@ export function Checklist({ config, data, set, del, me, members }: WidgetProps<C
             <span style={{ width: items.length ? `${(doneCount / items.length) * 100}%` : "0%" }} />
           </div>
           <span className={`w-small w-num cl-progress-text${allDone ? " is-complete" : ""}`}>
-            {items.length === 0 ? "Nothing to do yet" : `${doneCount} of ${items.length} done`}
+            {items.length === 0
+              ? t("Nothing to do yet")
+              : t("{doneCount} of {length} done", { doneCount, length: items.length })}
           </span>
         </div>
       ) : null}

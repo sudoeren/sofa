@@ -588,6 +588,11 @@ textarea.input {
   justify-content: center;
   padding: 16px 16px 12vh;
 }
+.gate-foot {
+  display: flex;
+  justify-content: center;
+  padding: 16px 24px 24px;
+}
 .gate-card {
   width: 100%;
   max-width: 420px;
@@ -753,5 +758,42 @@ textarea.input {
 /* QR code: modules in currentColor, so it follows the theme */
 .qr {
   display: block;
+  color: var(--text);
+}
+
+/* theme and language pickers */
+.prefs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.pref {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding-left: 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--muted);
+}
+.pref:hover {
+  color: var(--text);
+}
+.pref:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.pref select {
+  padding: 5px 6px 5px 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.pref option {
+  background: var(--surface);
   color: var(--text);
 }
