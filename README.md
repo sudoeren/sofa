@@ -41,10 +41,10 @@ deleted tool can be restored right away.
 
 The same spaces in a window of their own:
 
-| System                    | Download                                                                                                                                                                                                                                                                                                     |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Windows 10 or newer (x64) | [Installer](https://github.com/sudoeren/sofa/releases/latest/download/Sofa-windows-x64.exe) |
-| macOS                     | [Apple silicon](https://github.com/sudoeren/sofa/releases/latest/download/Sofa-mac-arm64.dmg), [Intel](https://github.com/sudoeren/sofa/releases/latest/download/Sofa-mac-x64.dmg) |
+| System                    | Download                                                                                                                                                                                                                                                                        |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Windows 10 or newer (x64) | [Installer](https://github.com/sudoeren/sofa/releases/latest/download/Sofa-windows-x64.exe)                                                                                                                                                                                     |
+| macOS                     | [Apple silicon](https://github.com/sudoeren/sofa/releases/latest/download/Sofa-mac-arm64.dmg), [Intel](https://github.com/sudoeren/sofa/releases/latest/download/Sofa-mac-x64.dmg)                                                                                              |
 | Linux (x64)               | [AppImage](https://github.com/sudoeren/sofa/releases/latest/download/Sofa-linux-x86_64.AppImage), [deb](https://github.com/sudoeren/sofa/releases/latest/download/Sofa-linux-amd64.deb), [rpm](https://github.com/sudoeren/sofa/releases/latest/download/Sofa-linux-x86_64.rpm) |
 
 The apps are not signed with a paid certificate yet, so the system asks once before the
