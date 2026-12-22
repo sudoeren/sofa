@@ -37,3 +37,7 @@ export function colorFor(id: string): string {
 export function byteLength(value: unknown): number {
   return new TextEncoder().encode(JSON.stringify(value) ?? "").length;
 }
+
+/** Languages the interface is written in. */
+export const LANGS = ["en", "tr"] as const;
+export type Lang = (typeof LANGS)[number];

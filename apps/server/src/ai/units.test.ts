@@ -1,4 +1,5 @@
 import type { Material } from "@sofa/shared";
+import { WIDGET_DEFS } from "@sofa/widgets";
 import { generateText } from "ai";
 import { describe, expect, it, vi } from "vitest";
 import {
@@ -319,5 +320,13 @@ describe("starter matching", () => {
     expect(matchStarter("a Checklist please", testWidgets)?.def.type).toBe("tasks");
     expect(matchStarter("devoted pollsters", testWidgets)).toBeNull();
     expect(matchStarter("something else entirely", testWidgets)).toBeNull();
+  });
+
+  it("understands Turkish endings and letters", () => {
+    const type = (prompt: string) => matchStarter(prompt, WIDGET_DEFS, "tr")?.def.type;
+    expect(type("Cuma için bir anketimiz olsun")).toBe("poll");
+    expect(type("Masrafları bölelim")).toBe("expenses");
+    expect(type("Kim ne zaman MÜSAİT")).toBe("availability");
+    expect(type("Skor tablosu lazım")).toBe("scoreboard");
   });
 });

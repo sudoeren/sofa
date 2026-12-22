@@ -35,7 +35,7 @@ import {
   useExampleBody,
   useTemplateBody,
 } from "@sofa/shared";
-import { EXAMPLES, type ExampleSpace, type WidgetDef } from "@sofa/widgets";
+import { EXAMPLES, type ExampleSpace, localizeContent, type WidgetDef } from "@sofa/widgets";
 import { type Context, Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { compress } from "hono/compress";
@@ -367,9 +367,10 @@ export function createApp(deps: AppDeps): Hono<Env> {
   });
 
   app.post("/api/examples/:exampleId", jsonLimit, async (c) => {
-    const example = examples.find((item) => item.id === c.req.param("exampleId"));
-    if (!example) fail(404, "Example not found");
+    const found = examples.find((item) => item.id === c.req.param("exampleId"));
+    if (!found) fail(404, "Example not found");
     const body = await readJson(c, useExampleBody);
+    const example = localizeContent(found, body.lang);
     limitCreate(c);
     const info = await newSpace(example.title);
     await docs.transact(info.id, (doc) => {
@@ -501,16 +502,17 @@ export function createApp(deps: AppDeps): Hono<Env> {
     const def = widgets.find((widget) => widget.type === c.req.param("templateId"));
     if (!def) fail(404, "Template not found");
     const body = await readJson(c, useTemplateBody);
+    const starter = localizeContent(def.starter, body.lang);
     const toolId = newId();
     await docs.transact(space.id, (doc) => {
       const now = Date.now();
       const record: ToolRecord = {
         id: toolId,
-        title: def.starter.title,
-        description: def.starter.description,
+        title: starter.title,
+        description: starter.description,
         kind: "widget",
         widgetType: def.type,
-        config: def.starter.config,
+        config: starter.config,
         html: "",
         status: "ready",
         version: 1,
@@ -520,7 +522,7 @@ export function createApp(deps: AppDeps): Hono<Env> {
         createdAt: now,
         updatedAt: now,
       };
-      putTool(doc, record, def.starter.initialState ?? {});
+      putTool(doc, record, starter.initialState ?? {});
     });
     const response: UseTemplateResponse = { toolId };
     return c.json(response, 201);

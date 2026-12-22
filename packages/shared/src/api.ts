@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { LANGS } from "./util";
 
 /** REST contract. All routes are under /api. Errors are { error: string } with a 4xx/5xx status. */
 
@@ -16,6 +17,9 @@ export const userSchema = z.object({
   name: z.string().min(1).max(60),
 });
 export type UserRef = z.infer<typeof userSchema>;
+
+/** language of ready-made content (starter tools, examples); English when left out */
+const langField = z.enum(LANGS).optional();
 
 /** POST /api/spaces */
 export const createSpaceBody = z.object({
@@ -69,7 +73,7 @@ export type ExampleInfo = { id: string; title: string; description: string };
  * POST /api/examples/:exampleId  body { user } -> 201 SpaceInfo
  * Creates a new, unlocked space filled with the example's tools, state and materials.
  */
-export const useExampleBody = z.object({ user: userSchema });
+export const useExampleBody = z.object({ user: userSchema, lang: langField });
 
 /**
  * POST /api/spaces/:id/generate -> 202 { messageId }
@@ -98,6 +102,7 @@ export const generateBody = z.object({
   user: userSchema,
   /** used instead of the server's provider when present */
   ai: userAiSchema.optional(),
+  lang: langField,
 });
 export type GenerateBody = z.infer<typeof generateBody>;
 export type GenerateResponse = { messageId: string };
@@ -109,7 +114,7 @@ export type GenerateResponse = { messageId: string };
  */
 
 /** POST /api/spaces/:id/templates/:templateId  body { user } -> 201 { toolId } */
-export const useTemplateBody = z.object({ user: userSchema });
+export const useTemplateBody = z.object({ user: userSchema, lang: langField });
 export type UseTemplateResponse = { toolId: string };
 
 /** POST /api/spaces/:id/files (multipart, field "file") -> 201 FileInfo */

@@ -9,7 +9,7 @@ import {
   patchChatMessage,
   putTool,
 } from "@sofa/shared";
-import type { WidgetDef } from "@sofa/widgets";
+import { localizeContent, type WidgetDef } from "@sofa/widgets";
 import { isStepCount, type LanguageModel, streamText } from "ai";
 import type { Config } from "../config";
 import type { AiDeps, AiService } from "../types";
@@ -104,9 +104,10 @@ export function createAiServiceWith(
     session: GenerationSession,
   ): Promise<Outcome> {
     if (body.toolId) return { status: "done", text: noAiChangeReply() };
-    const match = matchStarter(body.prompt, widgets);
+    const match = matchStarter(body.prompt, widgets, body.lang);
     if (!match) return { status: "done", text: noStarterReply(widgets) };
     const def = match.def;
+    const starter = localizeContent(def.starter, body.lang);
     await deps.docs.transact(spaceId, (doc) => {
       const id = newId();
       const time = now();
@@ -114,11 +115,11 @@ export function createAiServiceWith(
         doc,
         {
           id,
-          title: def.starter.title,
-          description: def.starter.description,
+          title: starter.title,
+          description: starter.description,
           kind: "widget",
           widgetType: def.type,
-          config: def.starter.config as JsonValue,
+          config: starter.config as JsonValue,
           html: "",
           status: "ready",
           version: 1,
@@ -128,11 +129,11 @@ export function createAiServiceWith(
           createdAt: time,
           updatedAt: time,
         },
-        def.starter.initialState ?? {},
+        starter.initialState ?? {},
       );
-      session.changes.push({ toolId: id, title: def.starter.title, action: "created" });
+      session.changes.push({ toolId: id, title: starter.title, action: "created" });
     });
-    return { status: "done", text: starterCreatedReply(def) };
+    return { status: "done", text: starterCreatedReply(starter.title) };
   }
 
   async function runModel(

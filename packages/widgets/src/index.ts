@@ -28,6 +28,7 @@ export {
   type ExampleTool,
   getExample,
 } from "./examples";
+export { localizeContent, localizeText } from "./localize";
 export type { WidgetDef } from "./types";
 
 // biome-ignore lint/suspicious/noExplicitAny: heterogeneous config types

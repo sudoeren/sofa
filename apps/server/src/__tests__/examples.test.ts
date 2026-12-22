@@ -35,6 +35,13 @@ describe("config", () => {
 });
 
 describe("examples", () => {
+  it("are written in Turkish when asked", async () => {
+    const res = await postJson(`${s.base}/api/examples/lisbon-weekend`, { user, lang: "tr" });
+    expect(((await res.json()) as { title: string }).title).toBe("Lizbon'da hafta sonu");
+    const other = await postJson(`${s.base}/api/examples/lisbon-weekend`, { user, lang: "xx" });
+    expect(other.status).toBe(400);
+  });
+
   for (const example of EXAMPLES) {
     it(`creates a space from ${example.id}`, async () => {
       const res = await postJson(`${s.base}/api/examples/${example.id}`, { user });
