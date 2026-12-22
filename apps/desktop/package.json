@@ -1,0 +1,23 @@
+{
+  "name": "@sofa/desktop",
+  "productName": "Sofa",
+  "desktopName": "sofa-desktop.desktop",
+  "version": "0.2.0",
+  "description": "Plan with your group in one shared space.",
+  "homepage": "https://sofa.erencakar.com",
+  "author": "Eren Çakar <hey@erencakar.com>",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --publish never",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  }
+}

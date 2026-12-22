@@ -1,0 +1,52 @@
+appId: com.erencakar.sofa
+productName: Sofa
+copyright: Copyright © Eren Çakar
+directories:
+  output: dist
+  buildResources: build
+files:
+  - src/**/*
+  - "!src/**/*.test.js"
+  - package.json
+electronLanguages: [en-US, en, tr]
+# The web app links to these names (apps/web/src/lib/desktop.ts), so they carry no version.
+artifactName: Sofa-${os}-${arch}.${ext}
+electronFuses:
+  runAsNode: false
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  onlyLoadAppFromAsar: true
+win:
+  icon: build/icon.png
+  artifactName: Sofa-windows-${arch}.${ext}
+  target:
+    - target: nsis
+      arch: x64
+nsis:
+  oneClick: true
+  perMachine: false
+mac:
+  icon: build/icon-mac.png
+  category: public.app-category.productivity
+  # no paid certificate: an ad-hoc signature, which Apple silicon needs to run it at all
+  identity: "-"
+  # the hardened runtime refuses libraries without a team id, which ad-hoc signatures lack
+  hardenedRuntime: false
+  target:
+    - target: dmg
+      arch: [arm64, x64]
+linux:
+  executableName: sofa-desktop
+  syncDesktopName: true
+  icon: build/icons
+  category: Office
+  maintainer: Eren Çakar <hey@erencakar.com>
+  synopsis: Plan with your group in one shared space
+  target:
+    - AppImage
+    - deb
+    - rpm
+deb:
+  packageName: sofa-desktop
+rpm:
+  packageName: sofa-desktop

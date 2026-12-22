@@ -16,10 +16,11 @@ RUN corepack enable && corepack install
 # Manifests first, so the dependency layer is reused when only source files change.
 COPY apps/server/package.json apps/server/
 COPY apps/web/package.json apps/web/
+COPY apps/desktop/package.json apps/desktop/
 COPY packages/shared/package.json packages/shared/
 COPY packages/widgets/package.json packages/widgets/
 RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
-    pnpm install --frozen-lockfile
+    pnpm install --frozen-lockfile --filter "!@sofa/desktop"
 
 COPY . .
 # vite build for the web app, then tsup for the server.

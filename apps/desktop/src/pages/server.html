@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'" />
+    <title>Sofa</title>
+    <link rel="stylesheet" href="page.css" />
+  </head>
+  <body>
+    <h1 data-tr="Hangi sunucu?">Which server?</h1>
+    <p data-tr="Kendi Sofa sunucun varsa adresini yaz. Boş bırakırsan sofa.erencakar.com kullanılır.">
+      If you run your own Sofa server, enter its address. Leave it empty for sofa.erencakar.com.
+    </p>
+    <form action="sofa-app://server" method="get">
+      <input name="address" aria-label="https://" placeholder="sofa.example.com" autofocus />
+      <button class="main" data-tr="Kullan">Use</button>
+    </form>
+    <script src="page.js"></script>
+  </body>
+</html>
