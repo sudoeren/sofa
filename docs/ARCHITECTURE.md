@@ -63,7 +63,7 @@ every member sees a tool appear and fill in live.
 map, so a widget can later be replaced by generated HTML that reads the same keys.
 
 - `widget`: a built-in type from `packages/widgets` (poll, checklist, availability, table,
-  expenses, itinerary, bracket, seating). The record holds `widgetType` and `config`
+  expenses, itinerary, bracket, seating, signup, scoreboard). The record holds `widgetType` and `config`
   (validated by the type's zod schema). The web app renders it natively with the React
   component in `apps/web/src/widgets/<Type>.tsx` (props: `WidgetProps`). Reliable, fast,
   works without any AI key: the starter gallery is the `starter` of each definition.

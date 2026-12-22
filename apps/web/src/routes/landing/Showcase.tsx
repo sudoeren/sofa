@@ -25,6 +25,8 @@ const PROMPTS: Record<string, string> = {
   itinerary: "Three days in Lisbon, mornings and evenings",
   bracket: "A bracket for the office table tennis cup",
   seating: "Seat the guests for the anniversary dinner",
+  signup: "Shifts for the street party, two people at the grill",
+  scoreboard: "Keep score for quiz night, first to 20",
 };
 
 const ENTRIES: Entry[] = [

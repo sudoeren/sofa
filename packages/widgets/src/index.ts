@@ -4,7 +4,9 @@ import { checklist } from "./defs/checklist";
 import { expenses } from "./defs/expenses";
 import { itinerary } from "./defs/itinerary";
 import { poll } from "./defs/poll";
+import { scoreboard } from "./defs/scoreboard";
 import { seating } from "./defs/seating";
+import { signup } from "./defs/signup";
 import { table } from "./defs/table";
 import type { WidgetDef } from "./types";
 
@@ -14,7 +16,9 @@ export type { ChecklistConfig } from "./defs/checklist";
 export type { ExpensesConfig } from "./defs/expenses";
 export type { ItineraryConfig } from "./defs/itinerary";
 export type { PollConfig } from "./defs/poll";
+export type { ScoreboardConfig } from "./defs/scoreboard";
 export type { SeatingConfig } from "./defs/seating";
+export type { SignupConfig } from "./defs/signup";
 export type { TableConfig } from "./defs/table";
 export {
   EXAMPLES,
@@ -36,6 +40,8 @@ export const WIDGET_DEFS: WidgetDef<any>[] = [
   itinerary,
   bracket,
   seating,
+  signup,
+  scoreboard,
 ];
 
 // biome-ignore lint/suspicious/noExplicitAny: heterogeneous config types

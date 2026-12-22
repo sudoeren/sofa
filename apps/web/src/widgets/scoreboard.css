@@ -1,0 +1,71 @@
+.sb-root,
+.sb-root * {
+  box-sizing: border-box;
+}
+.sb-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sb-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 6px 8px 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+.sb-row.is-leading {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.sb-rank {
+  flex: none;
+  width: 18px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.sb-name {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.sb-row.is-leading .sb-name {
+  font-weight: 600;
+}
+.sb-name .w-chip {
+  font-weight: 400;
+}
+.sb-step {
+  flex: none;
+  min-width: 36px;
+  height: 34px;
+  padding: 0 8px;
+  gap: 2px;
+}
+.sb-total.w-inline-edit {
+  flex: none;
+  width: 64px;
+  margin: 0;
+  font-size: 18px;
+  font-weight: 650;
+  text-align: center;
+}
+.sb-foot {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 2px;
+  min-height: 30px;
+}
+.sb-foot .w-btn-ghost {
+  padding: 4px 8px;
+  color: var(--muted);
+}

@@ -65,6 +65,7 @@ export function InlineEdit({
   ariaLabel,
   maxLength,
   required,
+  accept,
 }: {
   value: string;
   onCommit: (next: string) => void;
@@ -74,6 +75,8 @@ export function InlineEdit({
   maxLength?: number;
   /** when true, an empty text is not committed; the previous value comes back */
   required?: boolean;
+  /** when it returns false the text is not committed; the previous value comes back */
+  accept?: (next: string) => boolean;
 }) {
   const [draft, setDraft] = useState(value);
   const focused = useRef(false);
@@ -110,7 +113,8 @@ export function InlineEdit({
       onBlur={() => {
         focused.current = false;
         const next = draft.trim();
-        if (cancelled.current || next === value.trim() || (required && next === "")) {
+        const refused = (required && next === "") || accept?.(next) === false;
+        if (cancelled.current || next === value.trim() || refused) {
           cancelled.current = false;
           setDraft(value);
           return;

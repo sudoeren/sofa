@@ -26,6 +26,8 @@ Built-in tools, which also work without any AI key:
 - **Itinerary**: a day-by-day plan with times, places and who is joining.
 - **Bracket**: a knockout tournament with byes and automatic advancement.
 - **Seating plan**: put guests at tables by dragging them.
+- **Sign-up sheet**: shifts, seats or roles with limited places and a waiting list.
+- **Scoreboard**: points for players or teams; everyone can add them at the same time.
 
 Anything else, such as a small game or an unusual layout, is written by the AI as a
 free-form tool that runs in a sandboxed frame.

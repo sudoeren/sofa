@@ -2,10 +2,12 @@ import type { TemplateInfo } from "@sofa/shared";
 import {
   Armchair,
   CalendarCheck,
+  Gauge,
   LayoutGrid,
   ListChecks,
   type LucideIcon,
   MapPinned,
+  SquarePen,
   Table2,
   Trophy,
   Vote,
@@ -21,6 +23,8 @@ const ICONS: Record<string, LucideIcon> = {
   itinerary: MapPinned,
   bracket: Trophy,
   seating: Armchair,
+  signup: SquarePen,
+  scoreboard: Gauge,
 };
 
 export function templateIcon(templateId: string): LucideIcon {
