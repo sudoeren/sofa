@@ -11,6 +11,8 @@ files:
 electronLanguages: [en-US, en, tr]
 # The web app links to these names (apps/web/src/lib/desktop.ts), so they carry no version.
 artifactName: Sofa-${os}-${arch}.${ext}
+# the release workflow uploads the files, and the app has no updater that needs metadata
+publish: null
 electronFuses:
   runAsNode: false
   enableNodeOptionsEnvironmentVariable: false
