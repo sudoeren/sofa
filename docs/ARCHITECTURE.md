@@ -1,6 +1,6 @@
 # Sofa architecture
 
-Sofa is a self-hosted web app. A group opens a shared space, drops in notes, links and
+Sofa is a web app, used at sofa.erencakar.com or on a server of your own. A group opens a shared space, drops in notes, links and
 files, and asks an AI to build the small tools it needs: a poll, an itinerary, an expense
 splitter, a bracket, a seating chart, a game. Everyone edits the tools at the same time.
 Asking again changes an existing tool without losing its data.
@@ -15,6 +15,7 @@ packages/shared     types, Y.Doc schema helpers, REST contract, frame protocol  
 packages/widgets    catalog of built-in tool types: config schema, model guide   (source-only TS)
 apps/server         Node: Hono REST + Hocuspocus collab socket + SQLite + AI
 apps/web            Vite + React single page app
+apps/desktop        Electron shell for Windows, macOS and Linux (plain JS, type-checked)
 ```
 
 One process serves everything in production: REST under `/api`, the collab WebSocket at
@@ -140,9 +141,17 @@ Routes: `/` (create a space, short explanation), `/s/:spaceId` (the space).
 Member identity is a random id plus a display name kept in `localStorage`; the space asks
 for a name on first visit.
 
-Space screen: header (title, members, invite link, theme, settings for the member's own AI
+Space screen: header (title, members, invite link, settings for the member's own AI
 key), a grid of tool cards (span 1 or 2 columns, drag to reorder), a side panel with
 materials and the conversation, a starter gallery, and a prompt bar.
+
+Languages: English text in the code is the key. Components call `t("...")` (or `rich` with
+elements in it), and `lib/tr.ts` holds the Turkish; a test lists missing entries. Names,
+starters and examples of the tools are in `packages/widgets/src/content.tr.ts`, and
+requests carry `lang` so the server creates them in the right language. Server messages
+stay English and are translated where they are shown (`lib/serverText.ts`). Language and
+theme follow the system until someone picks one at the bottom of the page; a Turkish system
+gets Turkish, any other gets English.
 
 Module boundaries in `apps/web/src`:
 
@@ -157,11 +166,22 @@ Module boundaries in `apps/web/src`:
 Design: calm, warm, generous spacing, light and dark themes from `styles/tokens.css`.
 Token names are a contract; do not rename them.
 
+## Desktop app
+
+`apps/desktop` opens the web app of a server (`https://sofa.erencakar.com`, or another one
+chosen in the menu) in one window. It holds no copy of the web app, so it only needs a
+release when the shell changes. The page runs sandboxed without Node; `preload.cjs` gives
+it `window.sofaDesktop` (platform, version, `setLanguage`) and nothing else. `address.js`
+decides what stays in the window, everything else opens in the browser.
+
+`.github/workflows/desktop.yml` builds the installers and starts each packaged app once
+with `SOFA_SMOKE_TEST=1`. Their file names are linked from `apps/web/src/lib/desktop.ts`.
+
 ## Conventions
 
 - TypeScript strict, ES modules, no default exports except where a tool requires it.
 - No emoji anywhere: UI, docs, comments, commit messages. Use lucide icons in the UI.
-- English for code, comments and UI text.
+- English for code and comments. UI text is English in the code plus a Turkish entry.
 - Tests with vitest next to the code (`*.test.ts`).
 - Only run commands for your own package (`pnpm --filter <name> ...`), prefixed with
   `nice -n 10`. Never start a root-wide build or test run.
