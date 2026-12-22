@@ -2,7 +2,7 @@
   "name": "@sofa/desktop",
   "productName": "Sofa",
   "desktopName": "sofa-desktop.desktop",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Plan with your group in one shared space.",
   "homepage": "https://sofa.erencakar.com",
   "author": "Eren Çakar <hey@erencakar.com>",
