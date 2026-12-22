@@ -4,7 +4,7 @@ import { type FormEvent, useCallback, useEffect, useId, useState } from "react";
 import { useParams } from "react-router-dom";
 import { Spinner } from "../components/Spinner";
 import { ApiError, getSpace, unlockSpace } from "../lib/api";
-import { t } from "../lib/i18n";
+import { rich, t } from "../lib/i18n";
 import { SpaceProvider } from "../lib/space";
 import {
   clearSpaceToken,
@@ -224,12 +224,10 @@ function NameForm({ title, onSaved }: { title: string; onSaved: (me: MemberInfo)
       <GateCard
         icon={<UserRound size={22} aria-hidden="true" />}
         title={t("What should we call you?")}
-        text={
-          <>
-            You are joining <strong>{title}</strong>. Your name is shown to the others in the space
-            and is kept in this browser.
-          </>
-        }
+        text={rich(
+          "You are joining {space}. Your name is shown to the others in the space and is kept in this browser.",
+          { space: <strong>{title}</strong> },
+        )}
       >
         <form className="gate-form" onSubmit={onSubmit}>
           <label className="field-label" htmlFor={inputId}>

@@ -1,4 +1,4 @@
-import { Languages, SunMoon } from "lucide-react";
+import { Contrast, Languages } from "lucide-react";
 import { setLanguagePreference, t, useLanguage } from "../lib/i18n";
 import type { LanguagePreference, ThemePreference } from "../lib/storage";
 import { useTheme } from "../lib/theme";
@@ -10,7 +10,7 @@ export function Preferences() {
   return (
     <div className="prefs">
       <label className="pref">
-        <SunMoon size={14} aria-hidden="true" />
+        <Contrast size={14} aria-hidden="true" />
         <span className="sr-only">{t("Theme")}</span>
         <select
           value={theme}

@@ -281,7 +281,7 @@ export function Poll({ config, data, set, del, me, members }: WidgetProps<PollCo
                 t("Done")
               ) : (
                 <>
-                  <Pencil size={13} aria-hidden="true" /> Edit options
+                  <Pencil size={13} aria-hidden="true" /> {t("Edit options")}
                 </>
               )}
             </button>

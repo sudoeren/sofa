@@ -287,7 +287,7 @@ export function Signup({ config, data, set, del, me, members }: WidgetProps<Sign
               t("Done")
             ) : (
               <>
-                <Pencil size={13} aria-hidden="true" /> Edit
+                <Pencil size={13} aria-hidden="true" /> {t("Edit")}
               </>
             )}
           </button>

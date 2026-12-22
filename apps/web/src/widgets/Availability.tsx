@@ -354,7 +354,7 @@ export function Availability({
               t("Done")
             ) : (
               <>
-                <Pencil size={13} aria-hidden="true" /> Edit times
+                <Pencil size={13} aria-hidden="true" /> {t("Edit times")}
               </>
             )}
           </button>

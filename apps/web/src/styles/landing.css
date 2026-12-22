@@ -479,6 +479,9 @@
   gap: 48px;
   align-items: center;
 }
+#self-host {
+  padding-bottom: 72px;
+}
 .lp-h2-small {
   font-size: 24px;
 }
@@ -596,7 +599,6 @@
   flex-direction: column;
   align-items: center;
   padding-top: 128px;
-  padding-bottom: 112px;
   text-align: center;
 }
 .lp-cta .lp-sub {
@@ -785,7 +787,6 @@
   }
   .lp-cta {
     padding-top: 88px;
-    padding-bottom: 80px;
   }
   .lp-foot {
     flex-direction: column;

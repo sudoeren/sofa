@@ -225,7 +225,7 @@ export function Expenses({ config, data, set, del, me, members }: WidgetProps<Ex
                         className={`w-num ex-net ${net > 0 ? "is-plus" : net < 0 ? "is-minus" : "is-even"}`}
                         title={net > 0 ? t("Gets back") : net < 0 ? t("Owes") : t("Even")}
                       >
-                        {net === 0 ? "even" : `${net > 0 ? "+" : "−"}${money(Math.abs(net))}`}
+                        {net === 0 ? t("even") : `${net > 0 ? "+" : "−"}${money(Math.abs(net))}`}
                       </span>
                       {row.removed ? (
                         person ? (
@@ -297,7 +297,7 @@ export function Expenses({ config, data, set, del, me, members }: WidgetProps<Ex
                     <span className="w-grow ex-payment-text">
                       <span className="w-strong">{nameOf(payment.from)}</span>
                       <span className="w-muted ex-pays">
-                        {" pays "}
+                        {` ${t("pays")} `}
                         <ArrowRight size={12} aria-hidden="true" />
                       </span>{" "}
                       <span className="w-strong">{nameOf(payment.to)}</span>

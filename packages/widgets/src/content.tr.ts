@@ -61,11 +61,11 @@ export const CONTENT_TR: Record<string, string> = {
   "Mark the evenings you can make and we pick the best one.":
     "Gelebileceğin akşamları işaretle, en uygununu seçelim.",
   "When can you come to the housewarming dinner?": "Yeni ev yemeğine ne zaman gelebilirsin?",
-  "Fri 20 Nov, evening": "20 Kasım Cuma, akşam",
-  "Sat 21 Nov, evening": "21 Kasım Cumartesi, akşam",
-  "Sun 22 Nov, lunch": "22 Kasım Pazar, öğle",
-  "Fri 27 Nov, evening": "27 Kasım Cuma, akşam",
-  "Sat 28 Nov, evening": "28 Kasım Cumartesi, akşam",
+  "Fri 20 Nov, evening": "20 Kas Cum, akşam",
+  "Sat 21 Nov, evening": "21 Kas Cmt, akşam",
+  "Sun 22 Nov, lunch": "22 Kas Paz, öğle",
+  "Fri 27 Nov, evening": "27 Kas Cum, akşam",
+  "Sat 28 Nov, evening": "28 Kas Cmt, akşam",
   "Potluck: who brings what": "Ortak sofra: kim ne getiriyor",
   "Sign up for a dish so we do not end up with five desserts.":
     "Bir yemek seç ki beş tatlıyla kalmayalım.",
@@ -147,7 +147,7 @@ export const CONTENT_TR: Record<string, string> = {
   "Points for each team, first to 20 wins.": "Takım puanları, 20'ye ilk ulaşan kazanır.",
   "Night owls": "Gece kuşları",
   "Corner table": "Köşe masası",
-  "Educated guess": "Sallama değil",
+  "Educated guess": "Bilgili tahmin",
 
   /* example: weekend in Lisbon */
   "Weekend in Lisbon": "Lizbon'da hafta sonu",
@@ -211,10 +211,10 @@ export const CONTENT_TR: Record<string, string> = {
   "Mark the evenings you can make; the best one is highlighted.":
     "Gelebileceğin akşamları işaretle; en uygunu vurgulanır.",
   "When can you come for dinner?": "Yemeğe ne zaman gelebilirsin?",
-  "Fri 4 Dec, 19:30": "4 Aralık Cuma, 19:30",
-  "Sat 5 Dec, 19:30": "5 Aralık Cumartesi, 19:30",
-  "Fri 11 Dec, 19:30": "11 Aralık Cuma, 19:30",
-  "Sat 12 Dec, 19:30": "12 Aralık Cumartesi, 19:30",
+  "Fri 4 Dec, 19:30": "4 Ara Cum, 19:30",
+  "Sat 5 Dec, 19:30": "5 Ara Cmt, 19:30",
+  "Fri 11 Dec, 19:30": "11 Ara Cum, 19:30",
+  "Sat 12 Dec, 19:30": "12 Ara Cmt, 19:30",
   "Who brings what": "Kim ne getiriyor",
   "Sign up for a dish so we do not end up with four desserts.":
     "Bir yemek seç ki dört tatlıyla kalmayalım.",

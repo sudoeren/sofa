@@ -81,7 +81,7 @@ export const TR: Record<string, string> = {
   Tools: "Araçlar",
   Download: "İndir",
   "Free, in your browser, no account": "Ücretsiz, tarayıcında, hesap açmadan",
-  "Stop planning {br}in the group chat.": "Planları grup sohbetinde {br}kaybetmeyin.",
+  "Stop planning {br}in the group chat.": "Planlar grup sohbetinde {br}kaybolmasın.",
   "Open a space and ask for what your group needs: a poll, a trip plan, a cost splitter, a small game. It appears for everyone at once, and asking again changes it.":
     "Bir alan aç, grubun neye ihtiyacı varsa iste: anket, gezi planı, masraf paylaşımı, küçük bir oyun. Herkeste aynı anda belirir, tekrar isteyince değişir.",
   "Space name": "Alan adı",
@@ -237,6 +237,8 @@ export const TR: Record<string, string> = {
   "This space is protected with a password.": "Bu alan şifreyle korunuyor.",
   "This space is protected with a password": "Bu alan şifreyle korunuyor",
   Unlock: "Kilidi aç",
+  "You are joining {space}. Your name is shown to the others in the space and is kept in this browser.":
+    "Katıldığın alan: {space}. Adın alandaki diğer kişilere görünür ve bu tarayıcıda tutulur.",
   "What should we call you?": "Sana ne diyelim?",
   "Your name": "Adın",
   "Join the space": "Alana katıl",
@@ -465,6 +467,8 @@ export const TR: Record<string, string> = {
   "Details of {title}": "Ayrıntılar: {title}",
   "Details of {label}": "Ayrıntılar: {label}",
 
+  "Edit times": "Zamanları düzenle",
+
   /* availability */
   yes: "evet",
   maybe: "belki",
@@ -534,7 +538,7 @@ export const TR: Record<string, string> = {
   Expenses: "Masraflar",
   "Nothing yet. Add the first thing someone paid for.":
     "Henüz bir şey yok. Birinin ödediği ilk şeyi ekle.",
-  "{name} paid": "{name} ödedi",
+  "{name} paid": "Ödeyen: {name}",
   "Add expense": "Masraf ekle",
   Balances: "Bakiyeler",
   "Add the people who share the costs.": "Masrafı paylaşan kişileri ekle.",
@@ -542,6 +546,8 @@ export const TR: Record<string, string> = {
   "Gets back": "Alacaklı",
   Owes: "Borçlu",
   Even: "Eşit",
+  even: "eşit",
+  pays: "öder",
   "Add {name} back": "Geri ekle: {name}",
   "Add back": "Geri ekle",
   "Add a person": "Kişi ekle",
@@ -602,6 +608,7 @@ export const TR: Record<string, string> = {
   "Add stop to {label}": "Durağı ekle: {label}",
 
   /* poll */
+  "Edit options": "Seçenekleri düzenle",
   "Pick any that apply": "Uyanların hepsini seç",
   "Pick one": "Birini seç",
   Anonymous: "Anonim",
@@ -682,7 +689,7 @@ export const TR: Record<string, string> = {
   places: "kişilik",
   "Add a shift, seat or role": "Vardiya, koltuk ya da görev ekle",
   "Add something to sign up for": "Yazılınacak bir şey ekle",
-  Places: "Kontenjan",
+  Places: "Yer",
   "Number of places, empty for no limit": "Kontenjan, sınırsız için boş bırak",
   "You have {mine} of up to {limit}": "En fazla {limit} hakkından {mine} tanesini kullandın",
   "You have not signed up yet": "Henüz yazılmadın",

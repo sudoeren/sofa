@@ -41,6 +41,18 @@ describe("Turkish interface", () => {
     expect(Object.keys(TR).filter((key) => !keys.has(key))).toEqual([]);
   });
 
+  it("leaves no text between tags without t()", () => {
+    // the formatter puts longer text on lines of its own, possibly after a self-closing icon
+    const bare = /(?:^\s*|\/>\s+|<\w[^<>]*>)([A-Z][A-Za-z']+(?: [A-Za-z',.]+)*)(?:\s*$|<\/)/gm;
+    const names = ["GitHub", "English"];
+    const found = Object.entries(sources)
+      .filter(([file]) => file.endsWith(".tsx") && !file.includes(".test."))
+      .flatMap(([file, source]) =>
+        [...source.matchAll(bare)].map(([, text = ""]) => `${file}: ${text}`),
+      );
+    expect(found.filter((line) => !names.some((name) => line.endsWith(`: ${name}`)))).toEqual([]);
+  });
+
   it("keeps the placeholders of every text", () => {
     const names = (text: string) => [...text.matchAll(/\{\w+\}/g)].map(String).sort();
     for (const [english, turkish] of Object.entries(TR)) {

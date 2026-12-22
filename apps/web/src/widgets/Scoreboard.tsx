@@ -242,7 +242,7 @@ export function Scoreboard({ config, data, set, del, me }: WidgetProps<Scoreboar
                 t("Done")
               ) : (
                 <>
-                  <Pencil size={13} aria-hidden="true" /> Edit
+                  <Pencil size={13} aria-hidden="true" /> {t("Edit")}
                 </>
               )}
             </button>
